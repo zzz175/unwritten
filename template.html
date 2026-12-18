@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0b1122">
+  <meta name="description" content="未竟之页 UNWRITTEN — 一款原创 2D 像素异世界冒险 RPG。探索墨弥亚，在万卷灯前唤墨，与回声们一起把故事写到最后一页。">
+  <title>未竟之页 · UNWRITTEN</title>
+  <link rel="stylesheet" href="src/style.css">
+</head>
+<body>
+<div id="app">
+  <div id="stage" data-theme="title">
+    <canvas id="scene" width="480" height="270" aria-label="游戏画面"></canvas>
+    <div id="world-tone" class="world-tone world-tone-off"></div>
+
+    <section id="title-screen" class="screen">
+      <div class="title-shade"></div>
+      <div class="title-content">
+        <div class="title-logo">
+          <div class="title-eyebrow"><span class="eyebrow-line"></span>ORIGINAL PIXEL ISEKAI RPG<span class="eyebrow-line"></span></div>
+          <div class="logo-en">UNWRITTEN</div>
+          <h1 class="logo-cn">未竟之页</h1>
+          <div class="logo-rule"><i></i><span>✦</span><i></i></div>
+          <p class="logo-tagline">世界正在翻页，而你，是它漏写的那一行。</p>
+          <div class="logo-features"><span>四章主线</span><b>◆</b><span>唤墨抽卡</span><b>◆</b><span>回合战斗</span><b>◆</b><span>三种结局</span></div>
+        </div>
+        <div id="title-menu" class="title-menu"></div>
+      </div>
+      <div class="title-note-card">
+        <div class="tnc-line"></div>
+        <div class="tnc-eyebrow">A STORY WAITING TO BE REMEMBERED</div>
+        <p>在正在被遗忘的世界「墨弥亚」，<br>用万卷灯唤回被写下的名字，<br>与回声一起，走向最后一页。</p>
+      </div>
+      <button id="title-sound" class="title-sound" data-action="title-sound" aria-label="切换音乐"></button>
+      <div class="title-bottom">
+        <div id="title-save-info" class="title-save-info"></div>
+        <div class="title-build">UNWRITTEN v1.0 · MADE OF PIXELS &amp; STORIES</div>
+      </div>
+      <div class="title-frame tl"></div><div class="title-frame tr"></div><div class="title-frame bl"></div><div class="title-frame br"></div>
+    </section>
+
+    <div id="world-hud" class="hidden"></div>
+    <div id="interact-prompt" class="hidden"></div>
+    <section id="dialogue-layer" class="hidden"></section>
+    <section id="modal-layer" class="hidden"></section>
+    <section id="battle-layer" class="hidden"></section>
+    <section id="ending-layer" class="hidden"></section>
+    <div id="toast-layer"></div>
+    <div id="fade-layer"></div>
+    <div id="confirm-root"></div>
+  </div>
+  <div id="rotate-hint">请将屏幕横过来，或拉宽浏览器窗口，旅人。</div>
+</div>
+<!--SCRIPTS-->
+</body>
+</html>

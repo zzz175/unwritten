@@ -1,0 +1,13 @@
+# 本地测试与临时文件
+node_modules/
+.tools/
+.npm-cache/
+.chrome-*/
+.edge-*/
+tests/shots/
+*.log
+
+# 系统文件
+.DS_Store
+Thumbs.db
+desktop.ini
