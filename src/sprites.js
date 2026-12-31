@@ -209,6 +209,7 @@ function _drawFigure(c, cfg, facing, frame) {
   const trim = cfg.trim || '#ecc878', skin = cfg.skin, skinLo = cfg.skinShade || _shade(skin, -.25);
   const cape = cfg.cape || topLo, pants = cfg.pants || '#34384c', boots = cfg.boots || '#51413f';
   const eye = cfg.eye || '#25263b', accent = cfg.accent || trim;
+  const expr = cfg.expression || 'gentle';
   const bodyX = side ? 10 : 8, bodyW = side ? 9 : 10, bodyY = 20;
 
   /* 尾巴（绯弦） */
@@ -322,6 +323,9 @@ function _drawFigure(c, cfg, facing, frame) {
     _ell(c, side ? 8 : 21, 15, 3.2, 5.5, hair);
     R(side ? 6 : 21, 19, 3, 4, hairHi);
     R(side ? 7 : 20, 12, 2, 2, accent);
+  } else if (hs === 'bun') {
+    _ell(c, side ? 9 : 13, 6, 3.2, 2.8, hair);
+    R(11, 4, 2, 1, hairHi); R(12, 7, 2, 1, hairLo);
   } else if (hs === 'twinbun') {
     _ell(c, 7, 10, 3, 3, hair); _ell(c, 19, 10, 3, 3, hair);
     R(6, 8, 2, 1, hairHi); R(18, 8, 2, 1, hairHi);
@@ -371,13 +375,53 @@ function _drawFigure(c, cfg, facing, frame) {
   /* 脸部 */
   if (!up) {
     if (side) {
-      R(17, 14, 2, 2, eye); R(18, 14, 1, 1, '#fff7e2'); R(16, 16, 3, 1, '#e6a297');
-      R(18, 17, 2, 1, '#9e6061');
+      R(17, 14, 2, 2, eye); R(18, 14, 1, 1, '#fff7e2');
+      if (expr === 'bright') {
+        R(17, 15, 1, 1, '#fff3d7'); R(16, 16, 3, 1, '#e6a297');
+        R(18, 17, 3, 1, '#9e6061'); R(19, 16, 1, 1, '#9e6061');
+      } else if (expr === 'calm') {
+        R(16, 12, 3, 1, hairLo); R(18, 17, 1, 1, '#9e6061');
+      } else if (expr === 'sharp') {
+        R(16, 12, 1, 1, hairLo); R(17, 11, 3, 1, hairLo); R(18, 17, 2, 1, '#9e6061');
+      } else {
+        R(16, 16, 3, 1, '#e6a297'); R(18, 17, 2, 1, '#9e6061');
+      }
     } else {
       R(11, 14, 2, 2, eye); R(16, 14, 2, 2, eye);
       R(11, 14, 1, 1, '#fff8e8'); R(16, 14, 1, 1, '#fff8e8');
-      R(12, 16, 1, 1, '#e9a89a'); R(16, 16, 1, 1, '#e9a89a');
-      R(13, 17, 2, 1, '#9e6061');
+      if (expr === 'bright') {
+        R(11, 15, 1, 1, '#fff1d2'); R(16, 15, 1, 1, '#fff1d2');
+        R(12, 16, 1, 1, '#e9a89a'); R(16, 16, 1, 1, '#e9a89a');
+        R(11, 16, 1, 1, '#9e6061'); R(12, 17, 4, 1, '#9e6061'); R(16, 16, 1, 1, '#9e6061');
+      } else if (expr === 'calm') {
+        R(11, 12, 2, 1, hairLo); R(16, 12, 2, 1, hairLo);
+        R(13, 17, 2, 1, '#9e6061');
+      } else if (expr === 'sharp') {
+        R(10, 12, 2, 1, hairLo); R(12, 11, 1, 1, hairLo);
+        R(16, 11, 1, 1, hairLo); R(17, 12, 2, 1, hairLo);
+        R(13, 17, 2, 1, '#9e6061');
+      } else {
+        R(12, 16, 1, 1, '#e9a89a'); R(16, 16, 1, 1, '#e9a89a');
+        R(13, 17, 2, 1, '#9e6061');
+      }
+    }
+  }
+
+  /* 面纹 */
+  if (cfg.faceMark && cfg.faceMark !== 'none' && !up) {
+    const mark = cfg.faceMark, mk = _shade(skin, -.32);
+    if (side) {
+      if (mark === 'freckles') { R(17, 16, 1, 1, mk); R(19, 17, 1, 1, mk); R(16, 15, 1, 1, mk); }
+      else if (mark === 'starmark') { R(18, 15, 1, 1, accent); R(17, 16, 1, 1, accent); R(19, 16, 1, 1, accent); R(18, 17, 1, 1, accent); }
+      else if (mark === 'mole') R(17, 16, 1, 1, '#5a403b');
+    } else {
+      if (mark === 'freckles') {
+        R(10, 16, 1, 1, mk); R(14, 16, 1, 1, mk); R(18, 16, 1, 1, mk); R(12, 15, 1, 1, mk); R(16, 15, 1, 1, mk);
+      } else if (mark === 'starmark') {
+        R(15, 15, 1, 1, accent); R(14, 16, 1, 1, accent); R(16, 16, 1, 1, accent); R(15, 17, 1, 1, accent);
+      } else if (mark === 'mole') {
+        R(16, 16, 1, 1, '#5a403b');
+      }
     }
   }
 
@@ -448,6 +492,11 @@ function _drawFigure(c, cfg, facing, frame) {
   if (cfg.cap) {
     R(8, 7, 11, 4, cfg.cap); R(9, 6, 7, 2, _shade(cfg.cap, .18)); R(18, 10, 4, 1, cfg.cap);
     R(8, 10, 10, 1, _shade(cfg.cap, -.25));
+  }
+  if (cfg.starPin) {
+    const sx = side ? 7 : 17, sy = side ? 7 : 8;
+    R(sx, sy - 1, 1, 4, accent); R(sx - 2, sy + 1, 5, 1, accent);
+    R(sx, sy + 1, 1, 1, '#fff4cf'); R(sx - 1, sy + 1, 1, 1, _shade(accent, .3));
   }
 
   /* 手持武器 / 道具（正面与侧面） */

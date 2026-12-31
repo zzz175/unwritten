@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 const root = dirname(fileURLToPath(import.meta.url));
 let html = readFileSync(join(root, 'template.html'), 'utf8');
 const css = readFileSync(join(root, 'src/style.css'), 'utf8');
-const jsFiles = ['data.js', 'sprites.js', 'iso.js', 'audio.js', 'game.js'];
+const jsFiles = ['data.js', 'sprites.js', 'iso.js', 'look.js', 'audio.js', 'game.js'];
 const js = jsFiles.map(f => `/* ---- ${f} ---- */\n` + readFileSync(join(root, 'src', f), 'utf8')).join('\n\n');
 
 html = html.replace('<link rel="stylesheet" href="src/style.css">', () => `<style>\n${css}\n</style>`);

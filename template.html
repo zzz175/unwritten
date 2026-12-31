@@ -4,14 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="theme-color" content="#0b1122">
-  <meta name="description" content="未竟之页 UNWRITTEN — 一款原创等距体素 3D 异世界冒险 RPG。探索墨弥亚，在万卷灯前唤墨，与回声们一起把故事写到最后一页。">
+  <meta name="description" content="未竟之页 UNWRITTEN — 一款原创高清等距体素 3D 异世界冒险 RPG，支持初始捏脸。探索墨弥亚，在万卷灯前唤墨，与回声们一起把故事写到最后一页。">
   <title>未竟之页 · UNWRITTEN</title>
   <link rel="stylesheet" href="src/style.css">
 </head>
 <body>
 <div id="app">
   <div id="stage" data-theme="title">
-    <canvas id="scene" width="480" height="270" aria-label="游戏画面"></canvas>
+    <canvas id="scene" width="960" height="540" aria-label="游戏画面"></canvas>
     <div id="world-tone" class="world-tone world-tone-off"></div>
 
     <section id="title-screen" class="screen">
@@ -23,7 +23,7 @@
           <h1 class="logo-cn">未竟之页</h1>
           <div class="logo-rule"><i></i><span>✦</span><i></i></div>
           <p class="logo-tagline">世界正在翻页，而你，是它漏写的那一行。</p>
-          <div class="logo-features"><span>四章主线</span><b>◆</b><span>唤墨抽卡</span><b>◆</b><span>回合战斗</span><b>◆</b><span>三种结局</span></div>
+          <div class="logo-features"><span>四章主线</span><b>◆</b><span>唤墨抽卡</span><b>◆</b><span>回合战斗</span><b>◆</b><span>初始捏脸</span><b>◆</b><span>三种结局</span></div>
         </div>
         <div id="title-menu" class="title-menu"></div>
       </div>
@@ -35,7 +35,7 @@
       <button id="title-sound" class="title-sound" data-action="title-sound" aria-label="切换音乐"></button>
       <div class="title-bottom">
         <div id="title-save-info" class="title-save-info"></div>
-        <div class="title-build">UNWRITTEN v2.0 · MADE OF VOXELS &amp; STORIES</div>
+        <div class="title-build">UNWRITTEN v2.1 · MADE OF VOXELS &amp; STORIES</div>
       </div>
       <div class="title-frame tl"></div><div class="title-frame tr"></div><div class="title-frame bl"></div><div class="title-frame br"></div>
     </section>
@@ -46,6 +46,7 @@
     <section id="modal-layer" class="hidden"></section>
     <section id="battle-layer" class="hidden"></section>
     <section id="ending-layer" class="hidden"></section>
+    <section id="creator-layer" class="hidden"></section>
     <div id="toast-layer"></div>
     <div id="fade-layer"></div>
     <div id="confirm-root"></div>

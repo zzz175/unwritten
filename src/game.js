@@ -42,6 +42,7 @@ function newState() {
     inventory: { herb: 2 }, roster: { you: { owned: true, res: 0 } }, party: ['you'],
     gacha: { total: 0, pitySSR: 0, pitySR: 0, history: [] },
     contract: { reputation: 0, active: null, history: [] },
+    look: normalizePlayerLook(DEFAULT_PLAYER_LOOK),
     flags: {}, defeated: {}, chests: {}, memories: {}, stats: { battles: 0, wins: 0 }, createdAt: Date.now()
   };
 }
@@ -61,6 +62,7 @@ function normalizeState(s) {
   out.contract.reputation = clamp(parseInt(out.contract.reputation) || 0, -5, 12);
   if (!out.contract.active || !out.contract.active.type) out.contract.active = null;
   if (!Array.isArray(out.contract.history)) out.contract.history = [];
+  out.look = normalizePlayerLook(s && s.look || DEFAULT_PLAYER_LOOK);
   out.flags = Object.assign({}, s && s.flags || {});
   out.defeated = Object.assign({}, s && s.defeated || {});
   out.chests = Object.assign({}, s && s.chests || {});
@@ -232,19 +234,28 @@ function renderTitleMenu() {
   const endingsCount = meta.endings.filter(k => ENDINGS[k]).length;
   if (els.titleSaveInfo) els.titleSaveInfo.innerHTML = has
     ? `<span class="tiny-dot"></span>已记录书页 · 已见证结局 ${endingsCount}/3`
-    : `<span class="tiny-dot"></span>原创单机像素冒险 · 自动存档`;
+    : `<span class="tiny-dot"></span>原创单机等距体素冒险 · 自动存档`;
+}
+function openNewGameCreator() {
+  if (mode !== 'title') return;
+  openCharacterCreator((savedState && savedState.look) || DEFAULT_PLAYER_LOOK);
 }
 function showTitle() {
   clearHeldKeys();
+  if (typeof isCharacterCreatorOpen === 'function' && isCharacterCreatorOpen()) closeCharacterCreator(false);
   if (state) { state = null; }
   savedState = loadState();
+  applyPlayerLook((savedState && savedState.look) || DEFAULT_PLAYER_LOOK);
   setMode('title');
   renderTitleMenu();
   applyWorldTheme();
   Sound.setMusic('title');
 }
-function startNewGameConfirmed() {
+function startNewGameConfirmed(look) {
+  if (typeof isCharacterCreatorOpen === 'function' && isCharacterCreatorOpen()) closeCharacterCreator(false);
   state = newState();
+  if (look) state.look = normalizePlayerLook(look);
+  applyPlayerLook(state.look);
   savedState = null;
   menuCtx.selected = 'you';
   saveState();
@@ -267,6 +278,7 @@ async function beginNewJourney() {
 function continueSavedGame() {
   state = loadState();
   if (!state) { toast('没有找到可以继续的书页。', 'warn'); renderTitleMenu(); return; }
+  applyPlayerLook(state.look);
   savedState = JSON.parse(JSON.stringify(state));
   menuCtx.selected = state.party[0] || 'you';
   Sound.unlock(); Sound.sfx('open');
@@ -377,6 +389,10 @@ function onKeyDown(e) {
   if (k === 'Escape' && pendingConfirm) { closeConfirm(); Sound.sfx('cancel'); return; }
   if (k === 'Enter' && pendingConfirm) { $('[data-action="confirm-yes"]', els.confirmRoot)?.click(); return; }
   Sound.unlock();
+  if (typeof isCharacterCreatorOpen === 'function' && isCharacterCreatorOpen()) {
+    if (k === 'Escape') { closeCharacterCreator(true); Sound.sfx('cancel'); }
+    return;
+  }
   if (mode === 'title') {
     if (k === 'Enter') { if (savedState) continueSavedGame(); else startNewGame(); }
     return;
@@ -1929,7 +1945,7 @@ function renderGuideTab(s, editable) {
           ${editable ? `<button class="btn btn-ghost" data-action="menu-title">保存并返回标题</button>` : `<button class="btn btn-ghost" data-action="close-menu">返回标题</button>`}
           <button class="btn btn-danger-soft" data-action="menu-reset">清除存档并重新开始</button>
         </div>
-        <p class="bag-hint">游戏进度会自动保存在本机浏览器中（localStorage）。清理浏览器站点数据会同时清除存档。当前为 v2.0 等距体素版，无联网与内购。</p>
+        <p class="bag-hint">游戏进度会自动保存在本机浏览器中（localStorage）。清理浏览器站点数据会同时清除存档。当前为 v2.1 高清体素版，无联网与内购。</p>
       </section>
     </div>
   </div>`;
@@ -2717,8 +2733,15 @@ function handleAction(action, el) {
   switch (action) {
     case 'title-continue': continueSavedGame(); break;
     case 'title-new':
-      if (savedState) askConfirm({ title: '开始新的书旅？', text: '当前已经写下的书页会被新的故事覆盖。回声图鉴中未完成的冒险也会从头开始。', yesLabel: '翻开新的一页', onYes: () => startNewGameConfirmed() });
-      else startNewGameConfirmed();
+      if (savedState) askConfirm({ title: '开始新的书旅？', text: '当前已经写下的书页会被新的故事覆盖。回声图鉴中未完成的冒险也会从头开始。接下来会先为新的旅人塑造模样。', yesLabel: '翻开新的一页', onYes: () => openNewGameCreator() });
+      else openNewGameCreator();
+      break;
+    case 'creator-set': setCharacterCreatorOption(el.dataset.group, el.dataset.value); break;
+    case 'creator-random': randomizeCharacterCreator(); break;
+    case 'creator-reset': resetCharacterCreator(); break;
+    case 'creator-cancel': closeCharacterCreator(true); break;
+    case 'creator-start':
+      if (isCharacterCreatorOpen()) startNewGameConfirmed(getCharacterCreatorLook());
       break;
     case 'title-archive': openMenu('roster', true); break;
     case 'title-guide': openMenu('guide', true); break;
@@ -2855,13 +2878,14 @@ function _frame(ts) {
     drawVoxelBattle(ctx, state ? state.chapter : 1, sceneTime);
   } else if (mode === 'ending') {
     drawVoxelBattle(ctx, 4, sceneTime);
-    ctx.save(); ctx.fillStyle = 'rgba(5,8,22,.46)'; ctx.fillRect(0, 0, 480, 270); ctx.restore();
+    ctx.save(); ctx.setTransform(ISO_SCALE, 0, 0, ISO_SCALE, 0, 0); ctx.fillStyle = 'rgba(5,8,22,.46)'; ctx.fillRect(0, 0, 480, 270); ctx.restore();
   } else if (state) {
     if (mode === 'world') updateWorld(dt);
     drawVoxelWorld(ctx, sceneTime);
   } else {
     drawVoxelTitle(ctx, sceneTime);
   }
+  if (typeof isCharacterCreatorOpen === 'function' && isCharacterCreatorOpen()) drawCharacterCreatorPreview(sceneTime);
   requestAnimationFrame(_frame);
 }
 
@@ -2872,10 +2896,13 @@ function initGame() {
     dialogueLayer: $('#dialogue-layer'), modalLayer: $('#modal-layer'), battleLayer: $('#battle-layer'), endingLayer: $('#ending-layer'),
     toastLayer: $('#toast-layer'), fadeLayer: $('#fade-layer'), confirmRoot: $('#confirm-root'), eventShield: null
   };
+  els.scene.width = ISO_VIEW_W * ISO_SCALE;
+  els.scene.height = ISO_VIEW_H * ISO_SCALE;
   els.ctx = els.scene.getContext('2d');
-  els.ctx.imageSmoothingEnabled = false;
+  els.ctx.imageSmoothingEnabled = true;
   meta = loadMeta();
   savedState = loadState();
+  applyPlayerLook((savedState && savedState.look) || DEFAULT_PLAYER_LOOK);
   Sound.setMuted(!meta.sound);
   Sound.setMusic('title');
   window.addEventListener('keydown', onKeyDown);
@@ -2895,6 +2922,7 @@ function initGame() {
   window.__UNWRITTEN__ = {
     getState: () => state, getMode: () => mode, getBattle: () => battle, getWorld: () => world, getDialogue: () => dialogue,
     getContract: () => state && state.contract,
+    getLook: () => state && state.look, getCreator: () => ({ open: isCharacterCreatorOpen(), draft: characterCreator.draft }),
     getMeta: () => meta, getMaps: () => MAP_DEFS, getStages: () => STAGES, getEndings: () => ENDINGS,
     startNew: () => startNewGameConfirmed(), continueGame: () => continueSavedGame(), save: () => saveState(), load: () => loadState(),
     goToChapter, openMenu, openGacha, startBattle, beginBattleFromMap, setupChapterRuntime, updateHud, renderHud, renderGacha, renderMenu,

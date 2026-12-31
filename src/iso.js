@@ -6,6 +6,7 @@ const ISO_UX = 0.625;
 const ISO_UY = 0.3125;
 const ISO_VIEW_W = 480;
 const ISO_VIEW_H = 270;
+const ISO_SCALE = 2;
 
 const _isoSpriteCache = new Map();
 const _isoGroundCache = new Map();
@@ -19,6 +20,14 @@ const _isoCam = { x: 0, y: 0, init: false, chapter: 0, lastTime: 0 };
 function _isoProject(wx, wy, wz = 0, camX = 0, camY = 0) {
   return { x: (wx - wy) * ISO_UX - camX, y: (wx + wy) * ISO_UY - wz - camY };
 }
+function _isoHi(w, h) {
+  const cv = _mc(Math.ceil(w * ISO_SCALE), Math.ceil(h * ISO_SCALE));
+  const c = cv.getContext('2d');
+  c.setTransform(ISO_SCALE, 0, 0, ISO_SCALE, 0, 0);
+  c.imageSmoothingEnabled = true;
+  return { cv, c };
+}
+function _isoSnap(v) { return Math.round(v * ISO_SCALE) / ISO_SCALE; }
 function _isoCols(base) {
   return { top: _shade(base, .18), left: _shade(base, -.08), right: _shade(base, -.28) };
 }
@@ -70,13 +79,18 @@ function _isoDiamond(c, cx, cy, rx, ry, color) {
   _poly(c, [[cx, cy - ry], [cx + rx, cy], [cx, cy + ry], [cx - rx, cy]], color);
 }
 function _isoShadow(c, cx, cy, rx, ry, alpha = .18) {
-  c.save(); c.fillStyle = `rgba(7,11,18,${alpha})`;
-  c.beginPath(); c.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); c.fill(); c.restore();
+  c.save();
+  c.translate(cx, cy); c.scale(rx, ry);
+  const g = c.createRadialGradient(0, 0, 0, 0, 0, 1);
+  g.addColorStop(0, `rgba(7,11,18,${alpha})`);
+  g.addColorStop(.52, `rgba(7,11,18,${alpha * .78})`);
+  g.addColorStop(1, 'rgba(7,11,18,0)');
+  c.fillStyle = g; c.beginPath(); c.arc(0, 0, 1, 0, Math.PI * 2); c.fill();
+  c.restore();
 }
 function _isoMake(key, w, h, ax, ay, draw) {
   if (_isoSpriteCache.has(key)) return _isoSpriteCache.get(key);
-  const cv = _mc(w, h), c = cv.getContext('2d');
-  c.imageSmoothingEnabled = false;
+  const { cv, c } = _isoHi(w, h);
   draw(c, ax, ay);
   const spr = { canvas: cv, ax, ay, w, h };
   _isoSpriteCache.set(key, spr);
@@ -84,7 +98,7 @@ function _isoMake(key, w, h, ax, ay, draw) {
 }
 function _isoDrawSprite(ctx, spr, x, y) {
   if (!spr) return;
-  ctx.drawImage(spr.canvas, Math.round(x - spr.ax), Math.round(y - spr.ay));
+  ctx.drawImage(spr.canvas, _isoSnap(x - spr.ax), _isoSnap(y - spr.ay), spr.w, spr.h);
 }
 
 /* ============================================================
@@ -154,7 +168,7 @@ function _isoIsPlatform(theme, def, x, y) {
 function _isoSky(theme) {
   theme = theme === 'field' || theme === 'library' || theme === 'tower' ? theme : 'town';
   if (_isoSkyCache.has(theme)) return _isoSkyCache.get(theme);
-  const cv = _mc(ISO_VIEW_W, ISO_VIEW_H), c = cv.getContext('2d');
+  const { cv, c } = _isoHi(ISO_VIEW_W, ISO_VIEW_H);
   const bands = {
     town: ['#172a4a', '#2c4566', '#5f6e8c', '#c48d7e', '#e8b18a'],
     field: ['#33294d', '#604a6a', '#a26475', '#db9279', '#f0b686'],
@@ -337,7 +351,7 @@ function _isoBuildGround(ch) {
   const originX = minX - padX, originY = -padTop;
   const cw = Math.ceil(maxX - minX + padX * 2);
   const chh = Math.ceil(maxY + padTop + padBottom + 30);
-  const cv = _mc(cw, chh), c = cv.getContext('2d');
+  const { cv, c } = _isoHi(cw, chh);
   const drop = theme === 'town' || theme === 'field' ? 27 : theme === 'library' ? 12 : 16;
   for (let d = 0; d < def.w + def.h - 1; d++) {
     for (let x = Math.max(0, d - (def.h - 1)); x <= Math.min(def.w - 1, d); x++) {
@@ -384,7 +398,9 @@ function _isoBlitGround(ctx, g, camX, camY) {
   const x0 = Math.max(0, Math.floor(sx)), y0 = Math.max(0, Math.floor(sy));
   const x1 = Math.min(g.w, Math.ceil(sx + ISO_VIEW_W)), y1 = Math.min(g.h, Math.ceil(sy + ISO_VIEW_H));
   if (x1 <= x0 || y1 <= y0) return;
-  ctx.drawImage(g.canvas, x0, y0, x1 - x0, y1 - y0, x0 - sx, y0 - sy, x1 - x0, y1 - y0);
+  ctx.drawImage(g.canvas,
+    x0 * ISO_SCALE, y0 * ISO_SCALE, (x1 - x0) * ISO_SCALE, (y1 - y0) * ISO_SCALE,
+    x0 - sx, y0 - sy, x1 - x0, y1 - y0);
 }
 
 /* ============================================================
@@ -1019,7 +1035,7 @@ function _isoCharacter(ctx, sx, sy, artId, facing = 'down', frame = 0, time = 0,
   if (artId === 'npc_tuanzi') { _isoCat(ctx, sx, sy, time, scale); return; }
   const look = ART_DEFS[artId] || ART_DEFS.you;
   const walk = frame || 0;
-  const backStep = (artId.length + Math.round(sx)) % 2;
+  const expr = look.expression || 'gentle', mark = look.faceMark || 'none';
   ctx.save(); ctx.translate(sx, sy); ctx.scale(scale, scale);
   _isoShadow(ctx, 0, 2, 14, 5.6, .26);
   // 长发/兜帽的后层
@@ -1078,13 +1094,55 @@ function _isoCharacter(ctx, sx, sy, artId, facing = 'down', frame = 0, time = 0,
   if (facing !== 'up') {
     const side = facing === 'left' ? 'left' : 'right';
     const eye = look.eye || '#2d2c3c';
-    _isoFaceQuad(ctx, 0, 0, 12.5, 11.5, 11, side, .3, .4, .27, .41, eye, 22.5);
-    _isoFaceQuad(ctx, 0, 0, 12.5, 11.5, 11, side, .61, .71, .27, .41, eye, 22.5);
+    const blink = time > 0 && Math.sin(time * 1.27 + sx * .021 + sy * .007) > .985;
+    const eyeTop = expr === 'bright' ? .23 : expr === 'calm' ? .3 : .27;
+    const eyeBot = expr === 'bright' ? .44 : expr === 'calm' ? .39 : .41;
+    const eyeW = expr === 'bright' ? .115 : .1;
     if (look.glasses) {
-      _isoFaceQuad(ctx, 0, 0, 12.5, 11.5, 11, side, .25, .75, .38, .41, '#3b3a46', 22.5);
-      _isoFaceQuad(ctx, 0, 0, 12.5, 11.5, 11, side, .45, .55, .2, .41, '#3b3a46', 22.5);
+      _isoFaceQuad(ctx, 0, 0, 12.5, 11.5, 11, side, .25, .75, .24, .48, look.glassesColor || '#e8c882', 22.5, .12);
     }
-    _isoFaceQuad(ctx, 0, 0, 12.5, 11.5, 11, side, .43, .58, .56, .6, _shade(look.skinShade || look.skin, -.15), 22.5);
+    if (!blink) {
+      _isoFaceQuad(ctx, 0, 0, 12.5, 11.5, 11, side, .3, .3 + eyeW, eyeTop, eyeBot, eye, 22.5);
+      _isoFaceQuad(ctx, 0, 0, 12.5, 11.5, 11, side, .6, .6 + eyeW, eyeTop, eyeBot, eye, 22.5);
+      if (expr === 'bright') {
+        _isoFaceQuad(ctx, 0, 0, 12.5, 11.5, 11, side, .315, .34, .25, .29, '#fff8e6', 22.5);
+        _isoFaceQuad(ctx, 0, 0, 12.5, 11.5, 11, side, .615, .64, .25, .29, '#fff8e6', 22.5);
+      }
+    }
+    if (expr === 'calm' || expr === 'sharp') {
+      const brow = look.hair || '#3c3341';
+      _isoFaceQuad(ctx, 0, 0, 12.5, 11.5, 11, side, .25, .43, .16, .2, brow, 22.5);
+      _isoFaceQuad(ctx, 0, 0, 12.5, 11.5, 11, side, .55, .73, .16, .2, brow, 22.5);
+    }
+    if (look.glasses) {
+      const gc = look.glassesColor || '#e8c882';
+      _isoFaceQuad(ctx, 0, 0, 12.5, 11.5, 11, side, .25, .75, .39, .43, gc, 22.5);
+      _isoFaceQuad(ctx, 0, 0, 12.5, 11.5, 11, side, .45, .55, .2, .43, gc, 22.5);
+    }
+    const mouthCol = _shade(look.skinShade || look.skin, -.15);
+    if (expr === 'bright') {
+      _isoFaceQuad(ctx, 0, 0, 12.5, 11.5, 11, side, .42, .6, .56, .61, mouthCol, 22.5);
+      _isoFaceQuad(ctx, 0, 0, 12.5, 11.5, 11, side, .36, .41, .53, .58, mouthCol, 22.5);
+      _isoFaceQuad(ctx, 0, 0, 12.5, 11.5, 11, side, .61, .66, .53, .58, mouthCol, 22.5);
+    } else if (expr === 'calm') {
+      _isoFaceQuad(ctx, 0, 0, 12.5, 11.5, 11, side, .45, .55, .57, .6, mouthCol, 22.5);
+    } else if (expr === 'sharp') {
+      _isoFaceQuad(ctx, 0, 0, 12.5, 11.5, 11, side, .44, .57, .57, .6, mouthCol, 22.5);
+    } else {
+      _isoFaceQuad(ctx, 0, 0, 12.5, 11.5, 11, side, .43, .58, .56, .6, mouthCol, 22.5);
+    }
+    if (mark === 'freckles') {
+      const mk = _shade(look.skinShade || look.skin, -.22);
+      _isoFaceQuad(ctx, 0, 0, 12.5, 11.5, 11, side, .38, .42, .48, .52, mk, 22.5);
+      _isoFaceQuad(ctx, 0, 0, 12.5, 11.5, 11, side, .47, .51, .52, .56, mk, 22.5);
+      _isoFaceQuad(ctx, 0, 0, 12.5, 11.5, 11, side, .66, .7, .5, .54, mk, 22.5);
+    } else if (mark === 'starmark') {
+      const ac = look.accent || '#e9c76b';
+      _isoFaceQuad(ctx, 0, 0, 12.5, 11.5, 11, side, .62, .66, .48, .58, ac, 22.5);
+      _isoFaceQuad(ctx, 0, 0, 12.5, 11.5, 11, side, .58, .7, .52, .55, ac, 22.5);
+    } else if (mark === 'mole') {
+      _isoFaceQuad(ctx, 0, 0, 12.5, 11.5, 11, side, .66, .7, .53, .57, '#5a403b', 22.5);
+    }
     if (look.beard) {
       _isoFaceQuad(ctx, 0, 0, 12.5, 11.5, 11, side, .26, .72, .58, .95, look.beard, 22.5);
     }
@@ -1103,6 +1161,7 @@ function _isoCharacter(ctx, sx, sy, artId, facing = 'down', frame = 0, time = 0,
       _isoBoxBase(ctx, 4, 0, 5, 5, 4, look.hair, 34.2);
     }
     if (look.hairStyle === 'pony') _isoBoxBase(ctx, -8, 0, 4, 4, 12, look.hair, 15);
+    if (look.hairHi) _isoBoxBase(ctx, -1, 0, 5, 5, 1.2, look.hairHi, 35.25);
   } else if (look.hood) {
     _isoBoxBase(ctx, 0, 0, 15, 13, 4, look.hood, 32.5);
   } else if (look.strawHat) {
@@ -1116,6 +1175,17 @@ function _isoCharacter(ctx, sx, sy, artId, facing = 'down', frame = 0, time = 0,
     _isoBoxBase(ctx, 0, 0, 17, 15, 4, look.hat, 32);
     _isoBoxBase(ctx, 0, 0, 12, 10, 5, look.hat, 36);
     _isoBoxBase(ctx, 0, 0, 7, 5, 5, look.hat, 41);
+  }
+  if (look.ears) {
+    _isoBoxBase(ctx, -4.2, 0, 4.4, 5, 5.4, look.hair, 33.4);
+    _isoBoxBase(ctx, 4.2, 0, 4.4, 5, 5.4, look.hair, 33.4);
+    _isoBoxBase(ctx, -4.2, 0, 2.2, 2.8, 2.4, look.accent || '#f4ccb0', 37);
+    _isoBoxBase(ctx, 4.2, 0, 2.2, 2.8, 2.4, look.accent || '#f4ccb0', 37);
+  }
+  if (look.starPin) {
+    const ac = look.accent || '#efcf86';
+    _px(ctx, 4, -38, 1.2, 3.4, ac); _px(ctx, 2.9, -36.9, 3.4, 1.2, ac);
+    _px(ctx, 4.2, -37, 1, 1, '#fff5ca');
   }
   // 肩头的小饰件
   if (look.trim) _isoBoxBase(ctx, -7, 0, 4, 4, 2, look.trim, 20.5);
@@ -1186,7 +1256,7 @@ function _isoDrawItem(ctx, it, sc, time, camX, camY, opts) {
       ctx.save();
       ctx.translate(Math.round(p.x), Math.round(p.y + parts.hubY));
       ctx.rotate(time * .46 + it.x * .001);
-      ctx.drawImage(parts.blades.canvas, -parts.blades.ax, -parts.blades.ay);
+      ctx.drawImage(parts.blades.canvas, -parts.blades.ax, -parts.blades.ay, parts.blades.w, parts.blades.h);
       ctx.restore();
     } else {
       _isoDrawSprite(ctx, _isoHouseSprite(b.variant || 0, b.w, b.h), p.x, p.y);
@@ -1243,7 +1313,7 @@ function _isoDrawItem(ctx, it, sc, time, camX, camY, opts) {
     const bob = Math.sin(time * 2 + p.x * .04) * (def.boss ? 2.6 : 1.6);
     ctx.save(); ctx.translate(Math.round(p.x), Math.round(p.y - bob)); ctx.scale(scale, scale);
     const spr = _isoEnemySprite(it.e.kind);
-    ctx.drawImage(spr.canvas, -spr.ax, -spr.ay);
+    ctx.drawImage(spr.canvas, -spr.ax, -spr.ay, spr.w, spr.h);
     ctx.restore();
     if (def.boss) {
       for (let i = 0; i < 4; i++) {
@@ -1488,9 +1558,10 @@ function _isoRenderChapter(ctx, ch, time, opts) {
   const cam = opts.mode === 'world' ? _isoWorldCamera(sc, time)
     : opts.mode === 'title' ? _isoTitleCamera(sc, time) : _isoBattleCamera(sc, time);
   ctx.save();
-  ctx.imageSmoothingEnabled = false;
+  ctx.setTransform(ISO_SCALE, 0, 0, ISO_SCALE, 0, 0);
+  ctx.imageSmoothingEnabled = true;
   ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
-  ctx.drawImage(_isoSky(sc.theme), 0, 0);
+  ctx.drawImage(_isoSky(sc.theme), 0, 0, ISO_VIEW_W, ISO_VIEW_H);
   _isoBlitGround(ctx, _isoBuildGround(ch), cam.x, cam.y);
   _isoDrawWater(ctx, sc, cam.x, cam.y, time);
   const items = _isoGather(sc, time, opts);
