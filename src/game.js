@@ -461,21 +461,25 @@ function canStand(x, y) {
 function updateWorld(dt) {
   if (!state) return;
   const m = getMap(state.chapter), p = world.player;
-  let dx = 0, dy = 0;
-  if (isKey('w', 'ArrowUp')) dy -= 1;
-  if (isKey('s', 'ArrowDown')) dy += 1;
-  if (isKey('a', 'ArrowLeft')) dx -= 1;
-  if (isKey('d', 'ArrowRight')) dx += 1;
-  const moving = dx !== 0 || dy !== 0;
+  // 等距视角：方向键 / WASD 按屏幕方向移动，再换算为地图的 x/y
+  let ix = 0, iy = 0;
+  if (isKey('w', 'ArrowUp')) iy -= 1;
+  if (isKey('s', 'ArrowDown')) iy += 1;
+  if (isKey('a', 'ArrowLeft')) ix -= 1;
+  if (isKey('d', 'ArrowRight')) ix += 1;
+  let dx = ix + iy, dy = -ix + iy;
+  const moving = ix !== 0 || iy !== 0;
   p.moving = moving;
   if (moving) {
-    if (dx !== 0 && dy !== 0) { dx *= 0.7071; dy *= 0.7071; }
+    const len = Math.hypot(dx, dy) || 1;
+    dx /= len; dy /= len;
     const speed = 108;
     const nx = p.x + dx * speed * dt, ny = p.y + dy * speed * dt;
     let moved = false;
     if (canStand(nx, p.y)) { p.x = nx; moved = true; }
     if (canStand(p.x, ny)) { p.y = ny; moved = true; }
-    if (dx < 0) p.facing = 'left'; else if (dx > 0) p.facing = 'right'; else if (dy < 0) p.facing = 'up'; else if (dy > 0) p.facing = 'down';
+    if (Math.abs(ix) >= Math.abs(iy)) p.facing = ix > 0 ? 'right' : ix < 0 ? 'left' : p.facing;
+    else p.facing = iy > 0 ? 'down' : 'up';
     if (moved) {
       p.walkTime += dt; world.stepTimer += dt;
       if (world.stepTimer > 0.27) { world.stepTimer = 0; Sound.sfx('step'); }
@@ -1925,7 +1929,7 @@ function renderGuideTab(s, editable) {
           ${editable ? `<button class="btn btn-ghost" data-action="menu-title">保存并返回标题</button>` : `<button class="btn btn-ghost" data-action="close-menu">返回标题</button>`}
           <button class="btn btn-danger-soft" data-action="menu-reset">清除存档并重新开始</button>
         </div>
-        <p class="bag-hint">游戏进度会自动保存在本机浏览器中（localStorage）。清理浏览器站点数据会同时清除存档。当前为 v1.1 单机版，无联网与内购。</p>
+        <p class="bag-hint">游戏进度会自动保存在本机浏览器中（localStorage）。清理浏览器站点数据会同时清除存档。当前为 v2.0 等距体素版，无联网与内购。</p>
       </section>
     </div>
   </div>`;
@@ -2846,17 +2850,17 @@ function _frame(ts) {
   const ctx = els.ctx;
   if (!ctx) { requestAnimationFrame(_frame); return; }
   if (mode === 'title' || (mode === 'menu' && menuCtx.fromTitle)) {
-    drawTitleScene(ctx, sceneTime);
+    drawVoxelTitle(ctx, sceneTime);
   } else if (mode === 'battle') {
-    drawBattleScene(ctx, state ? state.chapter : 1, sceneTime);
+    drawVoxelBattle(ctx, state ? state.chapter : 1, sceneTime);
   } else if (mode === 'ending') {
-    drawBattleScene(ctx, 4, sceneTime);
+    drawVoxelBattle(ctx, 4, sceneTime);
     ctx.save(); ctx.fillStyle = 'rgba(5,8,22,.46)'; ctx.fillRect(0, 0, 480, 270); ctx.restore();
   } else if (state) {
     if (mode === 'world') updateWorld(dt);
-    drawWorldScene(ctx, sceneTime);
+    drawVoxelWorld(ctx, sceneTime);
   } else {
-    drawTitleScene(ctx, sceneTime);
+    drawVoxelTitle(ctx, sceneTime);
   }
   requestAnimationFrame(_frame);
 }
