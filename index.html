@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="theme-color" content="#0b1122">
-  <meta name="description" content="未竟之页 UNWRITTEN — 一款原创高清等距体素 3D 异世界冒险 RPG，支持初始捏脸。探索墨弥亚，在万卷灯前唤墨，与回声们一起把故事写到最后一页。">
+  <meta name="description" content="未竟之页 UNWRITTEN — 一款原创高清等距体素 3D 异世界冒险 RPG，支持初始捏脸与高清唤墨卡面。探索墨弥亚，在万卷灯前唤墨，与回声们一起把故事写到最后一页。">
   <title>未竟之页 · UNWRITTEN</title>
   <style>
 /* ============================================================
@@ -217,10 +217,12 @@ kbd { display: inline-flex; align-items: center; justify-content: center; font-f
 .gacha-head h2 span { font-family: var(--font-body); font-size: 14px; color: #a6a092; letter-spacing: 1.5px; font-weight: 400; margin-left: 6px; }
 .gacha-head-right { display: flex; align-items: center; gap: 12px; }
 .gacha-body { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 370px; gap: 20px; padding-top: 17px; }
-.gacha-banner { position: relative; overflow: hidden; border: 2px solid rgba(226, 191, 124, .56); background: radial-gradient(circle at 73% 36%, #6f5688 0%, #394778 35%, #1d2e52 62%, #111c35 100%); box-shadow: 0 8px 0 rgba(3, 6, 16, .5); min-height: 0; }
-.banner-rays { position: absolute; left: 58%; top: 44%; width: 950px; height: 950px; transform: translate(-30%, -55%); background: repeating-conic-gradient(from 0deg, rgba(250, 221, 151, .11) 0deg 7deg, transparent 7deg 18deg); border-radius: 50%; opacity: .8; pointer-events: none; }
-.banner-stars { position: absolute; inset: 0; background-image: radial-gradient(2px 2px at 14% 18%, #f6e4af 50%, transparent 51%), radial-gradient(2px 2px at 35% 31%, #d5d8f4 50%, transparent 51%), radial-gradient(3px 3px at 55% 15%, #f3d38e 50%, transparent 51%), radial-gradient(1px 1px at 80% 24%, #fff2c8 50%, transparent 51%), radial-gradient(2px 2px at 67% 70%, #c2bfe6 50%, transparent 51%), radial-gradient(2px 2px at 22% 73%, #ffe1a0 50%, transparent 51%), radial-gradient(1px 1px at 93% 55%, #ffffff 50%, transparent 51%); opacity: .8; pointer-events: none; }
-.banner-copy { position: absolute; left: 40px; top: 34px; width: 340px; z-index: 2; }
+.gacha-banner { position: relative; overflow: hidden; border: 2px solid rgba(232, 197, 130, .6); background: radial-gradient(ellipse at 69% 32%, rgba(255, 225, 166, .22) 0%, rgba(255, 225, 166, 0) 37%), radial-gradient(circle at 73% 43%, #795c93 0%, #41518b 31%, #1d335c 58%, #0d1932 100%); box-shadow: 0 8px 0 rgba(3, 6, 16, .5), inset 0 0 100px rgba(4, 8, 22, .48); min-height: 0; }
+.gacha-banner::before { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; background: radial-gradient(circle at 70% 42%, transparent 0 148px, rgba(249, 218, 155, .14) 149px 150px, transparent 151px 186px, rgba(249, 218, 155, .08) 187px 188px, transparent 189px 220px, rgba(249, 218, 155, .055) 221px 222px, transparent 223px), linear-gradient(90deg, rgba(5, 11, 28, .82) 0%, rgba(5, 11, 28, .5) 27%, transparent 47%); }
+.gacha-banner::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(180deg, transparent 66%, rgba(4, 7, 19, .5) 100%), radial-gradient(ellipse at 72% 72%, rgba(255, 219, 151, .12), transparent 35%); }
+.banner-rays { position: absolute; left: 58%; top: 44%; width: 950px; height: 950px; transform: translate(-30%, -55%); background: repeating-conic-gradient(from 0deg, rgba(250, 221, 151, .13) 0deg 7deg, transparent 7deg 18deg); border-radius: 50%; opacity: .82; pointer-events: none; z-index: 1; }
+.banner-stars { position: absolute; inset: 0; background-image: radial-gradient(2px 2px at 14% 18%, #f6e4af 50%, transparent 51%), radial-gradient(2px 2px at 35% 31%, #d5d8f4 50%, transparent 51%), radial-gradient(3px 3px at 55% 15%, #f3d38e 50%, transparent 51%), radial-gradient(1px 1px at 80% 24%, #fff2c8 50%, transparent 51%), radial-gradient(2px 2px at 67% 70%, #c2bfe6 50%, transparent 51%), radial-gradient(2px 2px at 22% 73%, #ffe1a0 50%, transparent 51%), radial-gradient(1px 1px at 93% 55%, #ffffff 50%, transparent 51%), radial-gradient(1.5px 1.5px at 47% 8%, #fff2c8 50%, transparent 51%), radial-gradient(1.5px 1.5px at 61% 38%, #f5dcb0 50%, transparent 51%), radial-gradient(2px 2px at 78% 72%, #d9ccf2 50%, transparent 51%); opacity: .9; pointer-events: none; z-index: 1; }
+.banner-copy { position: absolute; left: 40px; top: 34px; width: 340px; z-index: 3; }
 .banner-kicker { font-family: var(--font-display); font-size: 17px; letter-spacing: 2px; color: #f0d197; }
 .banner-kicker span { display: inline-block; font-family: var(--font-body); font-size: 10px; letter-spacing: 1.5px; background: #d09c59; color: #281f2e; padding: 3px 7px; margin-right: 8px; font-weight: 700; transform: translateY(-2px); }
 .banner-copy h3 { font-family: var(--font-display); font-size: 40px; line-height: 1.32; margin: 16px 0 12px; letter-spacing: 2px; color: #fbf2df; text-shadow: 0 3px 0 rgba(15, 18, 44, .55); }
@@ -230,13 +232,14 @@ kbd { display: inline-flex; align-items: center; justify-content: center; font-f
 .banner-ssr > div { display: flex; flex-direction: column; gap: 6px; }
 .banner-ssr span { font-size: 14px; color: #f5e8d0; display: flex; align-items: center; gap: 7px; }
 .banner-ssr span em { font-style: normal; font-size: 11px; color: #bab5c8; margin-left: 4px; }
-.banner-heroes { position: absolute; right: 0; bottom: 0; width: 470px; height: 100%; pointer-events: none; }
-.bh-glow { position: absolute; left: 50%; top: 46%; width: 370px; height: 370px; transform: translate(-42%, -50%); background: radial-gradient(circle, rgba(250, 214, 138, .34), rgba(250, 214, 138, 0) 67%); }
-.bh { position: absolute; bottom: -8px; image-rendering: pixelated; filter: drop-shadow(0 12px 14px rgba(7, 9, 27, .55)); }
-.bh-main { right: 54px; height: 410px; z-index: 3; }
-.bh-left { right: 214px; height: 300px; bottom: 18px; opacity: .9; transform: rotate(-4deg); z-index: 2; }
-.bh-right { right: -31px; height: 300px; bottom: 22px; opacity: .9; transform: rotate(4deg); z-index: 1; }
-.banner-seal { position: absolute; right: 20px; top: 20px; width: 52px; height: 52px; border: 2px solid rgba(243, 211, 153, .65); display: flex; flex-wrap: wrap; align-content: center; justify-content: center; color: #f8e3b7; font-family: var(--font-en); font-weight: 700; font-size: 15px; line-height: 1.1; text-align: center; z-index: 4; background: rgba(14, 20, 41, .3); }
+.banner-heroes { position: absolute; right: 2px; bottom: 0; width: 506px; height: 100%; pointer-events: none; z-index: 2; }
+.banner-heroes::before { content: ""; position: absolute; right: 62px; bottom: 16px; width: 380px; height: 86px; border-radius: 50%; background: radial-gradient(ellipse, rgba(255, 218, 153, .34) 0%, rgba(250, 205, 135, .11) 44%, transparent 72%); filter: blur(6px); }
+.bh-glow { position: absolute; left: 50%; top: 48%; width: 430px; height: 430px; transform: translate(-44%, -50%); background: radial-gradient(circle, rgba(255, 225, 169, .42), rgba(237, 191, 133, .16) 34%, rgba(173, 139, 214, 0) 70%); }
+.bh { position: absolute; bottom: -5px; width: auto; object-fit: contain; image-rendering: auto; filter: drop-shadow(0 15px 15px rgba(5, 8, 22, .66)) drop-shadow(0 0 16px rgba(255, 220, 158, .16)); }
+.bh-main { right: 28px; height: 474px; z-index: 3; }
+.bh-left { right: 220px; height: 348px; bottom: 16px; opacity: .95; transform: rotate(-5deg); z-index: 2; }
+.bh-right { right: -30px; height: 334px; bottom: 24px; opacity: .95; transform: rotate(5deg); z-index: 1; }
+.banner-seal { position: absolute; right: 20px; top: 20px; width: 54px; height: 54px; border: 2px solid rgba(245, 216, 160, .8); display: flex; flex-wrap: wrap; align-content: center; justify-content: center; color: #fff0cd; font-family: var(--font-en); font-weight: 700; font-size: 15px; line-height: 1.1; text-align: center; z-index: 5; background: linear-gradient(160deg, rgba(155, 112, 67, .7), rgba(24, 27, 57, .55)); box-shadow: 0 0 20px rgba(251, 211, 139, .16), inset 0 0 0 1px rgba(255, 237, 198, .16); }
 .banner-seal small { display: block; width: 100%; font-family: var(--font-body); font-size: 9px; font-weight: 400; letter-spacing: 1px; color: #d7c6a7; text-align: center; }
 .gacha-side { display: flex; flex-direction: column; gap: 12px; min-height: 0; }
 .gacha-pity-box { padding: 16px 17px 12px; background: rgba(12, 20, 37, .92); border: 2px solid rgba(214, 185, 128, .45); box-shadow: 0 5px 0 rgba(3, 6, 15, .42); }
@@ -269,46 +272,72 @@ kbd { display: inline-flex; align-items: center; justify-content: center; font-f
 .gacha-links button { color: #d9bb84; text-decoration: underline; text-underline-offset: 3px; font-size: 12px; }
 .gacha-links button:hover { color: #ffe3a3; }
 .gacha-note { margin-top: auto; font-size: 11px; color: #979eb0; line-height: 1.6; background: rgba(10, 17, 32, .55); padding: 8px 11px; border-left: 2px solid rgba(224, 186, 119, .4); }
-.gacha-loading { position: absolute; inset: 0; z-index: 6; background: rgba(5, 10, 23, .88); display: flex; align-items: center; justify-content: center; gap: 24px; text-align: left; }
-.loading-lantern { width: 74px; height: 88px; border: 3px solid #e4ba79; border-radius: 30px 30px 18px 18px; position: relative; box-shadow: 0 0 50px rgba(246, 206, 128, .5); background: rgba(224, 170, 92, .15); animation: lanternFloat 1.5s ease-in-out infinite; flex: 0 0 74px; }
-.loading-lantern::before { content: ""; position: absolute; left: 18px; top: 15px; width: 32px; height: 44px; background: radial-gradient(circle at 50% 55%, #fff1b7, #eab25e 65%, transparent 70%); border-radius: 45%; }
-.loading-lantern i { position: absolute; left: 33px; top: -15px; width: 5px; height: 17px; background: #e4ba79; }
-.gacha-loading b { display: block; font-family: var(--font-display); font-size: 30px; letter-spacing: 2px; color: #f2debb; }
-.gacha-loading small { font-size: 12px; color: #a9a69e; letter-spacing: 3px; }
+.gacha-loading { position: absolute; inset: 0; z-index: 6; overflow: hidden; background: radial-gradient(ellipse at 36% 50%, rgba(92, 66, 118, .5), transparent 37%), radial-gradient(circle at 50% 45%, rgba(11, 16, 36, .95), rgba(3, 6, 16, .985) 76%); display: flex; align-items: center; justify-content: center; gap: 34px; text-align: left; }
+.gacha-loading::before { content: ""; position: absolute; left: 50%; top: 50%; width: 1500px; height: 1500px; transform: translate(-50%, -50%); background: repeating-conic-gradient(from 0deg, rgba(255, 222, 156, .13) 0deg 4deg, transparent 4deg 16deg); border-radius: 50%; -webkit-mask-image: radial-gradient(circle, transparent 0 130px, #000 230px, transparent 520px); mask-image: radial-gradient(circle, transparent 0 130px, #000 230px, transparent 520px); animation: raysSpin 48s linear infinite; pointer-events: none; }
+.gacha-loading::after { content: ""; position: absolute; left: 50%; top: 50%; width: 560px; height: 560px; transform: translate(-50%, -50%); border-radius: 50%; box-shadow: 0 0 80px rgba(238, 191, 112, .1), inset 0 0 90px rgba(238, 191, 112, .06); pointer-events: none; }
+.gacha-loading > div:last-child { position: relative; z-index: 2; }
+.gacha-loading b { display: block; font-family: var(--font-display); font-size: 32px; letter-spacing: 3px; color: #f5e2c1; text-shadow: 0 0 26px rgba(245, 202, 131, .24); }
+.gacha-loading small { display: block; margin-top: 7px; font-size: 12px; color: #b4ac9e; letter-spacing: 4px; }
+.loading-ritual { position: relative; width: 168px; height: 168px; flex: 0 0 168px; display: flex; align-items: center; justify-content: center; }
+.ritual-ring { position: absolute; border-radius: 50%; border: 2px solid transparent; pointer-events: none; }
+.ritual-ring.ring-a { inset: 2px; border-top-color: rgba(249, 216, 148, .92); border-right-color: rgba(205, 172, 243, .34); border-bottom-color: rgba(246, 206, 128, .32); animation: ritualSpin 4.6s linear infinite; box-shadow: 0 0 24px rgba(246, 206, 128, .17); }
+.ritual-ring.ring-a::after { content: ""; position: absolute; left: 50%; top: -5px; width: 9px; height: 9px; transform: translateX(-50%) rotate(45deg); background: #ffe8b5; box-shadow: 0 0 14px rgba(255, 220, 154, .95); }
+.ritual-ring.ring-b { inset: 21px; border-left-color: rgba(185, 157, 238, .82); border-bottom-color: rgba(248, 214, 152, .56); animation: ritualSpin 3.2s linear infinite reverse; }
+.loading-lantern { width: 66px; height: 80px; margin-top: 12px; border: 3px solid #e4ba79; border-radius: 30px 30px 18px 18px; position: relative; box-shadow: 0 0 45px rgba(246, 206, 128, .5), inset 0 0 15px rgba(255, 229, 166, .15); background: radial-gradient(circle at 50% 60%, rgba(255, 230, 169, .3), rgba(224, 170, 92, .08)); animation: lanternFloat 1.5s ease-in-out infinite; flex: 0 0 66px; z-index: 2; }
+.loading-lantern::before { content: ""; position: absolute; left: 14px; top: 12px; width: 32px; height: 42px; background: radial-gradient(circle at 50% 55%, #fff4c4, #eab25e 65%, transparent 72%); border-radius: 45%; }
+.loading-lantern::after { content: ""; position: absolute; left: 50%; bottom: -13px; width: 10px; height: 10px; transform: translateX(-50%) rotate(45deg); border: 2px solid #e4ba79; box-shadow: 0 0 12px rgba(246, 206, 128, .5); }
+.loading-lantern i { position: absolute; left: 28px; top: -16px; width: 5px; height: 17px; background: #e4ba79; border-radius: 2px; }
+@keyframes ritualSpin { to { transform: rotate(360deg); } }
 @keyframes lanternFloat { 0%, 100% { transform: translateY(-4px) rotate(-2deg); } 50% { transform: translateY(4px) rotate(2deg); } }
-.gacha-results-overlay { position: absolute; inset: 0; z-index: 8; background: radial-gradient(circle at 50% 35%, rgba(38, 36, 69, .96), rgba(5, 9, 21, .975) 75%); display: flex; align-items: center; justify-content: center; }
-.results-panel { width: 1140px; max-height: 100%; display: flex; flex-direction: column; align-items: center; padding: 14px 16px 12px; }
+.gacha-results-overlay { position: absolute; inset: 0; z-index: 8; overflow: hidden; background: radial-gradient(ellipse at 50% 16%, rgba(118, 96, 159, .34), transparent 48%), radial-gradient(circle at 50% 38%, rgba(30, 24, 47, .98), rgba(5, 8, 20, .985) 78%); display: flex; align-items: center; justify-content: center; }
+.gacha-results-overlay.rare-3 { background: radial-gradient(ellipse at 50% 16%, rgba(80, 148, 172, .3), transparent 50%), radial-gradient(circle at 50% 38%, rgba(18, 28, 48, .98), rgba(4, 8, 18, .985) 78%); }
+.gacha-results-overlay.rare-4 { background: radial-gradient(ellipse at 50% 16%, rgba(143, 108, 210, .38), transparent 50%), radial-gradient(circle at 50% 38%, rgba(27, 23, 55, .98), rgba(5, 8, 20, .985) 78%); }
+.gacha-results-overlay.rare-5 { background: radial-gradient(ellipse at 50% 14%, rgba(208, 151, 74, .38), transparent 48%), radial-gradient(ellipse at 50% 68%, rgba(83, 48, 73, .48), transparent 62%), radial-gradient(circle at 50% 38%, rgba(32, 24, 42, .98), rgba(5, 8, 18, .985) 79%); }
+.gacha-results-overlay::before { content: ""; position: absolute; left: 50%; top: 50%; width: 1700px; height: 1700px; transform: translate(-50%, -50%); background: repeating-conic-gradient(from 0deg, rgba(197, 173, 235, .2) 0deg 4deg, transparent 4deg 17deg); border-radius: 50%; opacity: .36; -webkit-mask-image: radial-gradient(circle, transparent 0 180px, #000 300px, transparent 680px); mask-image: radial-gradient(circle, transparent 0 180px, #000 300px, transparent 680px); animation: raysSpin 90s linear infinite; pointer-events: none; }
+.gacha-results-overlay.rare-5::before { background: repeating-conic-gradient(from 0deg, rgba(255, 217, 144, .28) 0deg 4deg, transparent 4deg 17deg); opacity: .48; }
+.gacha-results-overlay::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 42%, transparent 22%, rgba(3, 5, 15, .62) 84%); }
+.results-panel { position: relative; z-index: 1; width: 1160px; max-height: 100%; display: flex; flex-direction: column; align-items: center; padding: 14px 14px 12px; }
 .results-head { text-align: center; margin-bottom: 9px; }
 .results-kicker { font-family: var(--font-en); font-size: 10px; letter-spacing: 3px; color: #dfb573; font-weight: 700; }
 .results-head h3 { font-family: var(--font-display); font-size: 30px; margin: 4px 0 2px; color: #f8e7c2; letter-spacing: 3px; }
 .results-head p { font-size: 12px; color: #b9ac96; margin: 0; }
-.gacha-results-grid { display: grid; grid-template-columns: repeat(5, 178px); gap: 11px; justify-content: center; width: 100%; padding: 5px 0 10px; }
-.gacha-results-grid.single-grid { grid-template-columns: 250px; }
+.gacha-results-overlay.rare-3 .results-kicker { color: #9ad6e0; }
+.gacha-results-overlay.rare-4 .results-kicker { color: #cab2f7; }
+.gacha-results-overlay.rare-5 .results-kicker { color: #ffdfa0; }
+.gacha-results-overlay.rare-5 .results-head h3 { color: #ffedb9; text-shadow: 0 0 30px rgba(255, 196, 91, .34), 0 2px 0 rgba(38, 19, 28, .58); }
+.gacha-results-grid { display: grid; grid-template-columns: repeat(5, 194px); gap: 12px; justify-content: center; width: 100%; padding: 4px 0 10px; }
+.gacha-results-grid.single-grid { grid-template-columns: 270px; }
 .gacha-card { position: relative; opacity: 0; animation: cardReveal .48s cubic-bezier(.18, .86, .28, 1.04) forwards; z-index: 1; }
-.gacha-card .card-frame { position: relative; height: 218px; overflow: hidden; border: 2px solid #6d7a95; background: #1c2741; box-shadow: 0 5px 0 rgba(2, 5, 13, .55); }
-.single-grid .gacha-card .card-frame { height: 316px; }
+.gacha-card .card-frame { position: relative; height: 238px; overflow: hidden; border: 2px solid #7e8ca8; background: #0b1328; box-shadow: 0 6px 0 rgba(2, 5, 13, .58), inset 0 0 0 1px rgba(255, 244, 212, .14); }
+.single-grid .gacha-card .card-frame { height: 336px; }
 .gacha-card.rar-3 .card-frame { border-color: #6d9fb4; }
-.gacha-card.rar-4 .card-frame { border-color: #ba9de8; box-shadow: 0 0 0 1px rgba(197, 164, 241, .25), 0 5px 0 rgba(2, 5, 13, .55), 0 0 20px rgba(150, 116, 218, .22); }
-.gacha-card.rar-5 .card-frame { border-color: #f4d28b; box-shadow: 0 0 0 2px rgba(248, 216, 148, .35), 0 5px 0 #3f3025, 0 0 35px rgba(247, 197, 105, .35); }
+.gacha-card.rar-4 .card-frame { border-color: #ba9de8; box-shadow: 0 0 0 1px rgba(197, 164, 241, .26), 0 6px 0 rgba(2, 5, 13, .58), 0 0 26px rgba(150, 116, 218, .28), inset 0 0 0 1px rgba(243, 230, 255, .16); }
+.gacha-card.rar-5 .card-frame { border-color: #f4d28b; box-shadow: 0 0 0 2px rgba(248, 216, 148, .37), 0 6px 0 #3f3025, 0 0 42px rgba(247, 197, 105, .4), inset 0 0 0 1px rgba(255, 246, 208, .22); }
 .gacha-card.rar-5::before { content: ""; position: absolute; left: -35px; right: -35px; top: -35px; bottom: -20px; background: repeating-conic-gradient(from 0deg at 50% 45%, rgba(250, 217, 144, .22) 0deg 6deg, transparent 6deg 22deg); z-index: -1; animation: raysSpin 14s linear infinite; pointer-events: none; }
-.card-art { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: #1b2641; }
-.card-art img { width: 100%; height: 100%; object-fit: cover; object-position: center; image-rendering: pixelated; }
+.card-art { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: #0e1730; overflow: hidden; }
+.card-art::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(5, 8, 19, .08) 0%, transparent 34%, rgba(4, 7, 18, .24) 100%); }
+.card-art img { width: 100%; height: 100%; object-fit: cover; object-position: center; image-rendering: auto; display: block; }
 .card-top { position: absolute; left: 7px; right: 7px; top: 7px; display: flex; justify-content: space-between; align-items: center; }
 .card-elem { display: inline-flex; align-items: center; justify-content: center; width: 25px; height: 25px; font-size: 12px; font-weight: 700; color: #161b2c; border: 1px solid rgba(14, 19, 37, .5); box-shadow: 0 2px 0 rgba(7, 10, 23, .35); }
 .card-elem.elem-焰 { background: #f09e80; } .card-elem.elem-潮 { background: #80c3df; } .card-elem.elem-森 { background: #92c997; } .card-elem.elem-星 { background: #efd18e; }
 .card-stars { font-size: 12px; color: #f4d38c; letter-spacing: 1px; text-shadow: 0 1px 2px #171322; }
 .rar-3 .card-stars { color: #b1dbea; } .rar-4 .card-stars { color: #dbc4ff; }
-.card-caption { position: absolute; left: 0; right: 0; bottom: 0; padding: 22px 10px 9px; background: linear-gradient(0deg, rgba(7, 11, 26, .97) 0%, rgba(7, 11, 26, .86) 55%, transparent 100%); display: flex; flex-direction: column; }
+.card-top, .card-caption, .card-tag, .card-frame::before { z-index: 2; }
+.card-caption { position: absolute; left: 0; right: 0; bottom: 0; padding: 26px 11px 10px; background: linear-gradient(0deg, rgba(5, 8, 20, .98) 0%, rgba(5, 8, 20, .88) 54%, transparent 100%); display: flex; flex-direction: column; text-shadow: 0 1px 3px rgba(2, 5, 14, .75); }
 .card-caption small { font-size: 10px; color: #d3bb92; letter-spacing: 1px; }
-.card-caption b { font-family: var(--font-display); font-size: 24px; letter-spacing: 2px; color: #fff0d1; line-height: 1.2; }
+.card-caption b { font-family: var(--font-display); font-size: 26px; letter-spacing: 2px; color: #fff1d6; line-height: 1.18; }
 .card-caption span { font-family: var(--font-en); font-size: 9px; letter-spacing: 1px; color: #a9afc2; margin-top: 2px; }
-.single-grid .card-caption b { font-size: 31px; }
+.single-grid .card-caption b { font-size: 33px; }
 .single-grid .card-caption small { font-size: 12px; }
 .single-grid .card-caption span { font-size: 11px; }
 .card-tag { position: absolute; right: 8px; top: 38px; font-size: 9px; font-weight: 700; letter-spacing: .6px; padding: 3px 5px; background: rgba(8, 13, 28, .8); border: 1px solid rgba(236, 205, 150, .45); color: #f0d392; }
 .card-tag.new { background: #f1c875; color: #2c2030; border-color: #fff0bb; }
 .card-tag.res { background: rgba(13, 22, 42, .78); color: #d4c7ae; }
+.gacha-card.rar-4 .card-frame::after, .gacha-card.rar-5 .card-frame::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(112deg, transparent 32%, rgba(255, 245, 212, .2) 47%, rgba(255, 255, 255, .05) 53%, transparent 64%); background-size: 230% 100%; background-position: 180% 0; animation: cardSheen 5.2s ease-in-out infinite; }
+.gacha-card.rar-5 .card-frame::after { animation-delay: .75s; }
+.gacha-card.rar-5 .card-frame::before { content: ""; position: absolute; inset: 4px; z-index: 3; pointer-events: none; border: 1px solid rgba(255, 236, 185, .25); }
 @keyframes cardReveal { 0% { opacity: 0; transform: translateY(24px) scale(.94) rotate(-1deg); } 60% { opacity: 1; transform: translateY(-4px) scale(1.015); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes cardSheen { 0%, 48% { background-position: 180% 0; } 78%, 100% { background-position: -90% 0; } }
 @keyframes raysSpin { to { transform: rotate(360deg); } }
 .results-actions { display: flex; gap: 12px; margin-top: 2px; justify-content: center; }
 .results-actions .btn { height: 44px; font-size: 15px; }
@@ -847,7 +876,7 @@ kbd { display: inline-flex; align-items: center; justify-content: center; font-f
       <button id="title-sound" class="title-sound" data-action="title-sound" aria-label="切换音乐"></button>
       <div class="title-bottom">
         <div id="title-save-info" class="title-save-info"></div>
-        <div class="title-build">UNWRITTEN v2.2 · MADE OF VOXELS &amp; STORIES</div>
+        <div class="title-build">UNWRITTEN v2.3 · MADE OF VOXELS &amp; STORIES</div>
       </div>
       <div class="title-frame tl"></div><div class="title-frame tr"></div><div class="title-frame bl"></div><div class="title-frame br"></div>
     </section>
@@ -2351,6 +2380,282 @@ function _makeHeroArtCanvas(artId, rare, element, motif) {
   const out = { canvas: c, url: _url(c) };
   _artCache.set(key, out);
   return out;
+}
+
+/* ============================================================
+ * 唤墨 · 高清回声绘卷
+ * 与探索场景共用新版体素角色，以高分辨率 Canvas 绘制卡面与立绘。
+ * ============================================================ */
+const _gachaArtCache = new Map();
+const _gachaStandeeCache = new Map();
+
+function _gachaRgba(hex, alpha) {
+  const n = parseInt(hex.slice(1), 16);
+  return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${alpha})`;
+}
+function _gachaGlowSet(rare) {
+  if (rare >= 5) return { aura: '#ffe2a1', deep: '#d49a4b', white: '#fff9e9', alpha: .52 };
+  if (rare === 4) return { aura: '#d7c1ff', deep: '#8967bf', white: '#f5edff', alpha: .42 };
+  return { aura: '#b8e3ed', deep: '#5d95ad', white: '#effcff', alpha: .32 };
+}
+function _gachaSpark(x, cx, cy, r, color, alpha = 1, rot = 0) {
+  x.save();
+  x.translate(cx, cy); x.rotate(rot); x.globalAlpha *= alpha; x.fillStyle = color;
+  x.beginPath();
+  for (let i = 0; i < 8; i++) {
+    const rr = i % 2 ? r * .2 : r, a = i * Math.PI / 4 - Math.PI / 2;
+    if (i === 0) x.moveTo(Math.cos(a) * rr, Math.sin(a) * rr);
+    else x.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
+  }
+  x.closePath(); x.fill();
+  x.restore();
+}
+function _gachaFlame(x, cx, cy, w, h, color, alpha = 1) {
+  x.save(); x.globalAlpha *= alpha; x.fillStyle = color;
+  x.beginPath();
+  x.moveTo(cx, cy - h);
+  x.bezierCurveTo(cx + w * .3, cy - h * .55, cx + w * .52, cy - h * .2, cx + w * .38, cy + h * .12);
+  x.bezierCurveTo(cx + w * .25, cy + h * .5, cx - w * .2, cy + h * .48, cx - w * .4, cy + h * .14);
+  x.bezierCurveTo(cx - w * .55, cy - h * .12, cx - w * .12, cy - h * .35, cx, cy - h);
+  x.fill(); x.restore();
+}
+function _gachaMotif(x, W, H, p, motif, rare) {
+  x.save();
+  if (motif === 'flame') {
+    _gachaFlame(x, W * .11, H * .7, W * .105, H * .23, p.low, .34);
+    _gachaFlame(x, W * .89, H * .64, W * .085, H * .2, p.glow, .26);
+    _gachaFlame(x, W * .19, H * .82, W * .06, H * .15, p.glow, .2);
+    for (let i = 0; i < 13; i++) {
+      const fx = _hash(i, 6, 3) * W, fy = H * (.28 + _hash(i, 4, 8) * .5);
+      x.fillStyle = _gachaRgba(i % 2 ? p.glow : '#ffbd7d', .35 + _hash(i, 2, 1) * .5);
+      x.beginPath(); x.arc(fx, fy, 1 + _hash(i, 5, 2) * 2.6, 0, Math.PI * 2); x.fill();
+    }
+  } else if (motif === 'wave') {
+    for (let k = 0; k < 3; k++) {
+      x.beginPath();
+      const base = H * (.6 + k * .07);
+      x.moveTo(-10, base);
+      x.bezierCurveTo(W * .2, base - H * .05, W * .32, base + H * .06, W * .52, base);
+      x.bezierCurveTo(W * .7, base - H * .045, W * .84, base + H * .045, W + 10, base - H * .01);
+      x.strokeStyle = _gachaRgba(k === 1 ? p.glow : p.low, .16 + k * .05);
+      x.lineWidth = 2.2 - k * .35; x.stroke();
+    }
+    for (let i = 0; i < 12; i++) {
+      const bx = _hash(i, 3, 9) * W, by = H * (.27 + _hash(i, 7, 2) * .4);
+      x.strokeStyle = _gachaRgba(p.glow, .3 + _hash(i, 2, 6) * .35);
+      x.lineWidth = 1.4;
+      x.beginPath(); x.arc(bx, by, 3 + _hash(i, 6, 1) * 5, 0, Math.PI * 2); x.stroke();
+    }
+  } else if (motif === 'forest') {
+    for (let i = 0; i < 10; i++) {
+      const lx = _hash(i, 4, 2) * W, ly = H * (.27 + _hash(i, 9, 1) * .47);
+      x.save(); x.translate(lx, ly); x.rotate(_hash(i, 7, 5) * Math.PI * 2);
+      x.fillStyle = _gachaRgba(i % 3 ? p.low : p.glow, .24 + _hash(i, 3, 7) * .25);
+      x.beginPath(); x.ellipse(0, 0, 12 + _hash(i, 2, 9) * 10, 4 + _hash(i, 1, 5) * 3, 0, 0, Math.PI * 2); x.fill();
+      x.restore();
+    }
+    for (let i = 0; i < 5; i++) {
+      const tx = i < 3 ? W * (.08 + i * .045) : W * (.9 - (i - 3) * .04), ty = H * .6;
+      x.strokeStyle = _gachaRgba(p.glow, .26); x.lineWidth = 2;
+      x.beginPath(); x.moveTo(tx, ty + H * .27); x.lineTo(tx, ty); x.stroke();
+      x.fillStyle = _gachaRgba(p.cloud, .55);
+      x.beginPath(); x.ellipse(tx, ty - 6, 22, 48, 0, 0, Math.PI * 2); x.fill();
+    }
+  } else {
+    const nodes = [[.11, .24], [.22, .16], [.3, .29], [.83, .18], [.91, .29], [.77, .34]];
+    x.strokeStyle = _gachaRgba(p.glow, .26); x.lineWidth = 1.1;
+    x.beginPath();
+    x.moveTo(nodes[0][0] * W, nodes[0][1] * H); x.lineTo(nodes[1][0] * W, nodes[1][1] * H); x.lineTo(nodes[2][0] * W, nodes[2][1] * H);
+    x.moveTo(nodes[3][0] * W, nodes[3][1] * H); x.lineTo(nodes[4][0] * W, nodes[4][1] * H); x.lineTo(nodes[5][0] * W, nodes[5][1] * H);
+    x.stroke();
+    nodes.forEach(([u, v], i) => _gachaSpark(x, u * W, v * H, i % 2 ? 5 : 7, i % 2 ? p.glow : '#fff4d6', .82, .2));
+  }
+  // 四散的书页与星尘
+  for (let i = 0; i < 9; i++) {
+    const sx = W * (.08 + _hash(i, 2, 4) * .84), sy = H * (.22 + _hash(i, 7, 3) * .42);
+    const sz = 3 + _hash(i, 5, 8) * 5;
+    x.save(); x.translate(sx, sy); x.rotate(_hash(i, 4, 6) * 1.2 - .6 + (i % 2 ? .7 : -.6));
+    x.fillStyle = _gachaRgba(p.glow, .25 + _hash(i, 1, 7) * .35);
+    x.beginPath(); x.moveTo(-sz, 0); x.lineTo(0, -sz * .5); x.lineTo(sz, 0); x.lineTo(0, sz * .5); x.closePath(); x.fill();
+    x.restore();
+  }
+  x.restore();
+}
+function _gachaStage(x, cx, cy, p, glow) {
+  x.save();
+  x.translate(cx, cy); x.scale(1, .27);
+  const disc = x.createRadialGradient(0, 0, 0, 0, 0, 172);
+  disc.addColorStop(0, _gachaRgba(glow.aura, glow.alpha * .8));
+  disc.addColorStop(.55, _gachaRgba(glow.aura, glow.alpha * .25));
+  disc.addColorStop(1, _gachaRgba(glow.aura, 0));
+  x.fillStyle = disc; x.beginPath(); x.arc(0, 0, 172, 0, Math.PI * 2); x.fill();
+  x.restore();
+  x.save(); x.translate(cx, cy);
+  const rings = [[148, 38, 2, .45], [158, 41, 1, .26], [119, 31, 1.2, .3], [92, 23, 1, .2]];
+  rings.forEach(([rx, ry, lw, a], i) => {
+    x.beginPath(); x.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+    x.lineWidth = lw; x.strokeStyle = _gachaRgba(i === 0 ? glow.white : glow.aura, a); x.stroke();
+  });
+  x.lineWidth = 1;
+  for (let i = 0; i < 28; i++) {
+    const a = i * Math.PI * 2 / 28, r = i % 2 ? 135 : 150;
+    x.beginPath();
+    x.moveTo(Math.cos(a) * (r - 5), Math.sin(a) * ((r - 5) * .26));
+    x.lineTo(Math.cos(a) * (r + 5), Math.sin(a) * ((r + 5) * .26));
+    x.strokeStyle = _gachaRgba(glow.aura, i % 2 ? .28 : .5); x.stroke();
+  }
+  x.restore();
+}
+function _drawGachaBackdrop(x, W, H, p, motif, rare, seed, glow) {
+  const cx = W / 2, cy = H * .35;
+  const bg = x.createLinearGradient(W * .12, 0, W * .84, H);
+  bg.addColorStop(0, '#070b19'); bg.addColorStop(.28, p.top); bg.addColorStop(.66, p.mid); bg.addColorStop(1, '#060a17');
+  x.fillStyle = bg; x.fillRect(0, 0, W, H);
+  const halo = x.createRadialGradient(cx, cy, 8, cx, cy, W * .64);
+  halo.addColorStop(0, _gachaRgba(p.glow, rare >= 5 ? .57 : .41));
+  halo.addColorStop(.34, _gachaRgba(p.glow, .18));
+  halo.addColorStop(1, _gachaRgba(p.glow, 0));
+  x.fillStyle = halo; x.fillRect(0, 0, W, H);
+  // 星海
+  for (let i = 0; i < 150; i++) {
+    const sx = _hash(i, 3, 7) * W, sy = _hash(i, 8, 5) * H * .8;
+    const r = .55 + _hash(i, 5, 1) * 1.9;
+    x.globalAlpha = .18 + _hash(i, 7, 4) * .72;
+    x.fillStyle = i % 8 === 0 ? glow.white : i % 3 === 0 ? p.glow : '#e5e8ff';
+    x.beginPath(); x.arc(sx, sy, r, 0, Math.PI * 2); x.fill();
+  }
+  x.globalAlpha = 1;
+  for (let i = 0; i < 7; i++) {
+    const sx = W * (.12 + _hash(i, 6, 2) * .76), sy = H * (.09 + _hash(i, 4, 6) * .29);
+    _gachaSpark(x, sx, sy, i % 3 === 0 ? 8 : 4, i % 2 ? p.glow : glow.white, .62, .15 * i);
+  }
+  // 旋转光束，被角色与前景遮住中段
+  x.save(); x.translate(cx, cy + 6); x.rotate(seed);
+  const ray = x.createLinearGradient(0, 24, 0, H * .92);
+  ray.addColorStop(0, _gachaRgba(glow.aura, rare >= 5 ? .22 : .15));
+  ray.addColorStop(.52, _gachaRgba(glow.aura, .055));
+  ray.addColorStop(1, _gachaRgba(glow.aura, 0));
+  x.fillStyle = ray;
+  const count = rare >= 5 ? 28 : rare === 4 ? 22 : 18;
+  for (let i = 0; i < count; i++) {
+    x.save(); x.rotate(i * Math.PI * 2 / count);
+    x.beginPath(); x.moveTo(0, 18); x.lineTo(-11, H * .94); x.lineTo(11, H * .94); x.closePath(); x.fill();
+    x.restore();
+  }
+  x.restore();
+  // 天球环与刻度
+  x.save(); x.translate(cx, cy);
+  const ringSpec = [[W * .32, 2, .33], [W * .345, 1, .24], [W * .255, 1.3, .17]];
+  ringSpec.forEach(([r, lw, a], i) => {
+    x.beginPath(); x.arc(0, 0, r, 0, Math.PI * 2);
+    x.lineWidth = lw; x.strokeStyle = _gachaRgba(i === 1 ? glow.white : glow.aura, a); x.stroke();
+  });
+  for (let i = 0; i < 40; i++) {
+    const a = i * Math.PI * 2 / 40, r1 = W * .345, r2 = r1 + (i % 4 === 0 ? 11 : 5);
+    x.beginPath();
+    x.moveTo(Math.cos(a) * r1, Math.sin(a) * r1); x.lineTo(Math.cos(a) * r2, Math.sin(a) * r2);
+    x.lineWidth = i % 4 === 0 ? 1.7 : 1; x.strokeStyle = _gachaRgba(glow.aura, i % 4 === 0 ? .48 : .26); x.stroke();
+  }
+  x.restore();
+  _gachaMotif(x, W, H, p, motif, rare);
+}
+function _makeGachaArtCanvas(artId, rare, element, motif) {
+  const key = `gacha-art|${artId}|${rare}|${element}|${motif}`;
+  if (_gachaArtCache.has(key)) return _gachaArtCache.get(key);
+  const W = 480, H = 600;
+  const c = _mc(W, H), x = c.getContext('2d');
+  x.imageSmoothingEnabled = true;
+  const p = ELEM_BG[element] || ELEM_BG['星'], glow = _gachaGlowSet(rare);
+  const seed = (artId.charCodeAt(0) * .37 + artId.length * .53) % (Math.PI * 2);
+  _drawGachaBackdrop(x, W, H, p, motif, rare, seed, glow);
+  _gachaStage(x, W / 2, H - 92, p, glow);
+  // 角色用新版等距体素模型，按 9 倍分辨率绘制，并叠加柔和轮廓光
+  _gachaContactShadow(x, W / 2, H - 98, 74, 17, .5);
+  const figure = _gachaCharacterLayer(W, H, artId, W / 2, H - 102, 9);
+  x.save(); x.shadowColor = _gachaRgba(glow.aura, rare >= 5 ? .88 : .68); x.shadowBlur = rare >= 5 ? 34 : 24; x.shadowOffsetY = 3;
+  x.drawImage(figure, 0, 0); x.restore();
+  x.drawImage(figure, 0, 0);
+  // 飘到前景的星辉与书页
+  for (let i = 0; i < 11; i++) {
+    const sx = W * (.07 + _hash(i, 5, 3) * .86), sy = H * (.25 + _hash(i, 2, 8) * .48);
+    _gachaSpark(x, sx, sy, i % 3 === 0 ? 8 : 4.5, i % 2 ? glow.white : glow.aura, .38 + _hash(i, 6, 1) * .45, _hash(i, 4, 7) * .9);
+  }
+  // 暗角与底部文字衬底
+  const vg = x.createRadialGradient(W / 2, H * .4, W * .25, W / 2, H * .4, W * .76);
+  vg.addColorStop(0, 'rgba(3,6,16,0)'); vg.addColorStop(1, 'rgba(3,6,15,.6)');
+  x.fillStyle = vg; x.fillRect(0, 0, W, H);
+  const fade = x.createLinearGradient(0, H * .7, 0, H);
+  fade.addColorStop(0, 'rgba(5,8,20,0)'); fade.addColorStop(.56, 'rgba(5,8,20,.38)'); fade.addColorStop(1, 'rgba(4,7,18,.95)');
+  x.fillStyle = fade; x.fillRect(0, H * .7, W, H * .3);
+  x.strokeStyle = _gachaRgba(glow.aura, rare >= 5 ? .42 : .22);
+  x.lineWidth = 1.2; x.strokeRect(8.5, 8.5, W - 17, H - 17);
+  const out = { canvas: c, url: _url(c) };
+  _gachaArtCache.set(key, out);
+  return out;
+}
+function _gachaCharacterLayer(W, H, artId, cx, feetY, scale) {
+  const c = _mc(W, H), x = c.getContext('2d');
+  x.imageSmoothingEnabled = true;
+  x.save(); x.translate(cx, feetY); x.scale(scale, scale);
+  _isoCharacter(x, 0, 0, artId, 'down', 0, 0, 1, false);
+  x.restore();
+  return c;
+}
+function _gachaContactShadow(x, cx, cy, rx, ry, alpha) {
+  x.save(); x.translate(cx, cy); x.scale(rx, ry);
+  const g = x.createRadialGradient(0, 0, 0, 0, 0, 1);
+  g.addColorStop(0, `rgba(2,5,14,${alpha})`); g.addColorStop(.5, `rgba(2,5,14,${alpha * .72})`); g.addColorStop(1, 'rgba(2,5,14,0)');
+  x.fillStyle = g; x.beginPath(); x.arc(0, 0, 1, 0, Math.PI * 2); x.fill();
+  x.restore();
+}
+function gachaArtUrl(artId, rarity) {
+  const meta = _heroArtMeta[artId] || { element: '星', motif: 'star' };
+  return _makeGachaArtCanvas(artId, rarity || 3, meta.element, meta.motif).url;
+}
+function _makeGachaStandeeCanvas(artId, rare, element) {
+  const key = `gacha-standee|${artId}|${rare}|${element}`;
+  if (_gachaStandeeCache.has(key)) return _gachaStandeeCache.get(key);
+  const W = 420, H = 566;
+  const c = _mc(W, H), x = c.getContext('2d');
+  x.imageSmoothingEnabled = true;
+  const p = ELEM_BG[element] || ELEM_BG['星'], glow = _gachaGlowSet(rare);
+  const cx = W / 2, cy = 212;
+  const halo = x.createRadialGradient(cx, cy, 0, cx, cy, 238);
+  halo.addColorStop(0, _gachaRgba(glow.aura, rare >= 5 ? .38 : .26));
+  halo.addColorStop(.44, _gachaRgba(glow.aura, .11));
+  halo.addColorStop(1, _gachaRgba(glow.aura, 0));
+  x.fillStyle = halo; x.fillRect(0, 0, W, H);
+  x.save(); x.translate(cx, cy);
+  x.strokeStyle = _gachaRgba(glow.aura, rare >= 5 ? .38 : .22); x.lineWidth = 2;
+  x.beginPath(); x.arc(0, 0, 158, 0, Math.PI * 2); x.stroke();
+  x.strokeStyle = _gachaRgba(glow.white, .22); x.lineWidth = 1;
+  x.beginPath(); x.arc(0, 0, 171, 0, Math.PI * 2); x.stroke();
+  for (let i = 0; i < 24; i++) {
+    const a = i * Math.PI * 2 / 24;
+    x.beginPath(); x.moveTo(Math.cos(a) * 158, Math.sin(a) * 158); x.lineTo(Math.cos(a) * (i % 3 === 0 ? 178 : 169), Math.sin(a) * (i % 3 === 0 ? 178 : 169));
+    x.lineWidth = i % 3 === 0 ? 1.8 : 1; x.strokeStyle = _gachaRgba(glow.aura, i % 3 === 0 ? .48 : .24); x.stroke();
+  }
+  x.restore();
+  for (let i = 0; i < 7; i++) {
+    const sx = W * (.1 + _hash(i, 3, 5) * .8), sy = H * (.14 + _hash(i, 7, 2) * .32);
+    _gachaSpark(x, sx, sy, i % 2 ? 7 : 4, i % 3 === 0 ? glow.white : p.glow, .66, .2 * i);
+  }
+  _gachaContactShadow(x, cx, H - 20, 86, 21, .5);
+  const figure = _gachaCharacterLayer(W, H, artId, cx, H - 22, 9.8);
+  x.save(); x.shadowColor = _gachaRgba(glow.aura, rare >= 5 ? .82 : .62); x.shadowBlur = rare >= 5 ? 32 : 22; x.shadowOffsetY = 3;
+  x.drawImage(figure, 0, 0); x.restore();
+  x.drawImage(figure, 0, 0);
+  for (let i = 0; i < 4; i++) {
+    const sx = W * (.14 + _hash(i, 8, 4) * .72), sy = H * (.64 + _hash(i, 2, 3) * .16);
+    _gachaSpark(x, sx, sy, 5, i % 2 ? glow.aura : glow.white, .54, .3 * i);
+  }
+  const out = { canvas: c, url: _url(c) };
+  _gachaStandeeCache.set(key, out);
+  return out;
+}
+function gachaStandeeUrl(artId, rarity) {
+  const meta = _heroArtMeta[artId] || { element: '星', motif: 'star' };
+  return _makeGachaStandeeCanvas(artId, rarity || 5, meta.element).url;
 }
 const _heroArtMeta = {
   you: { element: '星', motif: 'star' }, milo: { element: '森', motif: 'forest' }, ron: { element: '焰', motif: 'flame' },
@@ -4815,7 +5120,7 @@ function _isoCat(ctx, sx, sy, facing = 'down', frame = 0, time = 0, scale = 1) {
 }
 
 /* ASI Game World 风格：大头、短身、厚四肢的体素人物 */
-function _isoCharacter(ctx, sx, sy, artId, facing = 'down', frame = 0, time = 0, scale = 1) {
+function _isoCharacter(ctx, sx, sy, artId, facing = 'down', frame = 0, time = 0, scale = 1, shadow = true) {
   if (artId === 'npc_tuanzi') { _isoCat(ctx, sx, sy, facing, frame, time, scale); return; }
   const look = ART_DEFS[artId] || ART_DEFS.you;
   const walk = frame || 0;
@@ -4827,13 +5132,18 @@ function _isoCharacter(ctx, sx, sy, artId, facing = 'down', frame = 0, time = 0,
   const skin = look.skin, skinLo = look.skinShade || _shade(skin, -.22);
   const cloth = (base, dark) => ({ top: _shade(base, .2), left: dark || _shade(base, -.08), right: _shade(base, -.3) });
   ctx.save(); ctx.translate(sx, sy); ctx.scale(scale, scale);
-  _isoShadow(ctx, 0, 2.2, 16, 6.4, .28);
+  if (shadow) _isoShadow(ctx, 0, 2.2, 16, 6.4, .28);
 
   // 长发与兜帽的后层
   if (look.hairStyle === 'long' || look.hairStyle === 'pony') {
     _isoBoxBase(ctx, artId.length % 2 ? -0.8 : 0.8, 0, 17.4, 15.4, 15.8, look.hair, 21.2);
   }
   if (look.hairStyle === 'hood' && look.hood) _isoBoxBase(ctx, 0, 0, 18.3, 16.4, 15.6, look.hood, 21.6);
+  if (look.tail) {
+    _isoBoxBase(ctx, -11.2, 4.0, 5.0, 4.8, 4.2, look.hair, 6.0);
+    _isoBoxBase(ctx, -13.8, 6.2, 4.2, 4.0, 3.4, look.hair, 10.2);
+    _isoBoxBase(ctx, -15.2, 8.0, 2.8, 3.0, 2.4, look.hairHi || look.hair, 13.4);
+  }
 
   // 双腿：迈步时交替抬起、前后错开
   for (let i = 0; i < 2; i++) {
@@ -4877,9 +5187,10 @@ function _isoCharacter(ctx, sx, sy, artId, facing = 'down', frame = 0, time = 0,
   // 手持物
   const wx = 9.55 + stride * 2.0 + 1.6;
   if (look.weapon === 'lantern') {
-    _isoBoxBase(ctx, wx, 0, 7.0, 7.0, 7.0, '#e9b75f', 3.9);
-    _isoBoxBase(ctx, wx, 0, 8.0, 8.0, 2.0, '#7a5c35', 10.8);
+    _isoBoxBase(ctx, wx, 0, 6.8, 6.8, 7.0, '#e9b75f', 3.9);
+    _isoBoxBase(ctx, wx, 0, 7.8, 7.8, 2.0, '#7a5c35', 10.8);
     _isoBoxBase(ctx, wx, 0, 3.4, 3.4, 3.0, '#ffe4a3', 6.7);
+    _isoBoxBase(ctx, wx, 0, 1.2, 1.2, 4.4, '#7a5c35', 11.4);
   } else if (look.weapon === 'brush') {
     _isoBoxBase(ctx, wx, 0, 2.0, 2.0, 18.5, '#584235', 9.4);
     _isoBoxBase(ctx, wx, 0, 2.8, 2.8, 5.0, look.accent || '#e9c76b', 27.7);
@@ -4893,8 +5204,91 @@ function _isoCharacter(ctx, sx, sy, artId, facing = 'down', frame = 0, time = 0,
   } else if (look.weapon === 'chime') {
     _isoBoxBase(ctx, wx, 0, 3.2, 3.2, 4.2, '#d9b35c', 9.0);
     _isoBoxBase(ctx, wx, 0, 5.4, 5.4, 2.2, '#b28e47', 13.0);
+  } else if (look.weapon === 'orb') {
+    const ox = wx + 0.8;
+    _isoBoxBase(ctx, ox, 0, 5.8, 5.8, 5.8, look.accent || '#e8c27c', 14.4);
+    _isoBoxBase(ctx, ox, 0, 3.8, 3.8, 3.8, '#fff1c0', 16.0);
+    _isoBoxBase(ctx, ox, 0, 2.0, 2.0, 2.0, '#ffffff', 17.6);
+  } else if (look.weapon === 'shield') {
+    const helm = look.helm || '#b8c1c5', dark = look.helmDark || look.topShade || '#7f8b92';
+    _isoBoxBase(ctx, -12.2, 0, 9.2, 5.2, 13.0, helm, 4.6);
+    _isoBoxBase(ctx, -12.2, 0, 7.2, 5.9, 10.6, dark, 5.6);
+    _isoBoxBase(ctx, -12.2, 0, 1.8, 6.2, 8.2, trim, 6.8);
+    _isoBoxBase(ctx, -12.2, 0, 5.6, 6.2, 1.5, trim, 9.3);
+    _isoBoxBase(ctx, 13.0, 0, 1.7, 1.7, 5.2, '#6a4a40', 8.3);
+    _isoBoxBase(ctx, 13.0, 0, 5.4, 2.8, 1.4, trim, 13.2);
+    _isoBoxBase(ctx, 13.0, 0, 2.0, 1.7, 18.0, '#d7dfe4', 14.4);
+    _isoBoxBase(ctx, 13.0, 0, 0.7, 2.0, 16.5, '#f7faf7', 15.4);
+    ctx.fillStyle = '#eef4f5'; ctx.beginPath(); ctx.moveTo(12.0, -32.4); ctx.lineTo(13.0, -36.6); ctx.lineTo(14.0, -32.4); ctx.closePath(); ctx.fill();
+  } else if (look.weapon === 'bow') {
+    ctx.save(); ctx.lineCap = 'round';
+    ctx.strokeStyle = '#6c4c43'; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.moveTo(12.2, -12.0); ctx.quadraticCurveTo(18.8, -22.5, 12.2, -33.0); ctx.stroke();
+    ctx.strokeStyle = look.accent || '#87d2dd'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(12.2, -12.0); ctx.quadraticCurveTo(18.2, -22.5, 12.2, -33.0); ctx.stroke();
+    ctx.strokeStyle = 'rgba(235,247,247,.8)'; ctx.lineWidth = .45;
+    ctx.beginPath(); ctx.moveTo(12.2, -12.0); ctx.lineTo(12.2, -33.0); ctx.stroke();
+    ctx.strokeStyle = '#f5edcf'; ctx.lineWidth = .7;
+    ctx.beginPath(); ctx.moveTo(7.0, -22.2); ctx.lineTo(15.0, -23.6); ctx.stroke();
+    ctx.fillStyle = look.accent || '#87d2dd';
+    ctx.beginPath(); ctx.moveTo(15.2, -23.7); ctx.lineTo(18.1, -24.2); ctx.lineTo(15.8, -21.9); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  } else if (look.weapon === 'katana') {
+    ctx.save(); ctx.translate(12.9, -9.0); ctx.rotate(-.17);
+    ctx.fillStyle = '#e9eef0'; ctx.fillRect(-.8, -23.5, 1.6, 23.5);
+    ctx.fillStyle = '#a8b8c6'; ctx.fillRect(0, -23.5, .7, 23.5);
+    ctx.fillStyle = '#6c4c43'; ctx.fillRect(-1.1, 0, 2.2, 5.0);
+    ctx.fillStyle = trim; ctx.fillRect(-2.5, -.5, 5.0, 1.4);
+    ctx.restore();
+    _px(ctx, 14.2, -27.4, .9, 2.6, look.accent || '#f1c87c');
+    _px(ctx, 14.2, -30.0, .9, .9, '#fff0c4');
+  } else if (look.weapon === 'greatsword') {
+    ctx.save();
+    ctx.fillStyle = '#9ba9b8'; ctx.beginPath(); ctx.moveTo(12.4, -6.5); ctx.lineTo(14.0, -35.0); ctx.lineTo(16.0, -43.5); ctx.lineTo(18.6, -35.0); ctx.lineTo(17.7, -6.5); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#e3ebef'; ctx.beginPath(); ctx.moveTo(13.4, -7.0); ctx.lineTo(14.6, -34.6); ctx.lineTo(16.0, -42.0); ctx.lineTo(16.3, -34.6); ctx.lineTo(15.7, -7.0); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#8392a4'; ctx.beginPath(); ctx.moveTo(16.4, -7); ctx.lineTo(16.2, -35); ctx.lineTo(17.8, -34.5); ctx.lineTo(17.3, -7); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = trim; ctx.fillRect(10.0, -7.6, 9.8, 2.0);
+    ctx.fillStyle = '#4d3336'; ctx.fillRect(14.1, -5.8, 2.2, 6.0);
+    ctx.fillStyle = trim; ctx.fillRect(13.5, 0, 3.4, 1.1);
+    ctx.fillStyle = '#ffbf72'; ctx.beginPath(); ctx.moveTo(15.4, -39); ctx.lineTo(18.3, -40); ctx.lineTo(16.7, -37.2); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  } else if (look.weapon === 'hourglass') {
+    const hx = wx + 0.8;
+    _isoBoxBase(ctx, hx, 0, 2.0, 2.0, 23.0, '#392c50', 5.0);
+    _isoBoxBase(ctx, hx, 0, 6.4, 4.8, 1.6, trim, 27.0);
+    _isoBoxBase(ctx, hx, 0, 6.4, 4.8, 1.6, trim, 17.2);
+    _isoBoxBase(ctx, hx, 0, 4.0, 3.2, 3.0, '#c7e7e3', 24.0);
+    _isoBoxBase(ctx, hx, 0, 2.2, 2.2, 2.0, '#f2c97e', 24.6);
+    _isoBoxBase(ctx, hx, 0, 4.0, 3.2, 3.2, '#b3d8db', 18.8);
+    _isoBoxBase(ctx, hx, 0, 1.4, 2.2, 2.2, '#ddeeed', 22.0);
+    _isoBoxBase(ctx, hx, 0, 2.4, 2.4, 2.2, '#f2c97e', 20.0);
+    _isoBoxBase(ctx, hx, 0, 1.2, 1.2, 4.0, trim, 28.6);
+  } else if (look.weapon === 'quill') {
+    const qx = wx + 0.3;
+    _isoBoxBase(ctx, qx, 0, 1.8, 1.8, 22.0, '#c9d5ec', 8.8);
+    ctx.save(); ctx.fillStyle = '#edf2fc';
+    ctx.beginPath(); ctx.moveTo(qx - 1.5, -16.8); ctx.quadraticCurveTo(qx - 5.5, -26.5, qx + .2, -39.0); ctx.quadraticCurveTo(qx + 5.5, -28.0, qx + 2.0, -16.8); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#7dbcc5'; ctx.beginPath(); ctx.moveTo(qx + .2, -37.0); ctx.lineTo(qx + 1.0, -18.0); ctx.lineTo(qx + 2.2, -18.0); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+  if (look.featherMantle) {
+    const fm = look.cape || '#83423a', feather = look.hair || '#b54738';
+    _isoBoxBase(ctx, -11.4, 2.2, 5.6, 5.0, 4.5, fm, 19.0);
+    _isoBoxBase(ctx, 11.4, 2.2, 5.6, 5.0, 4.5, fm, 19.0);
+    _isoBoxBase(ctx, -13.2, 3.0, 3.4, 4.2, 3.6, feather, 22.0);
+    _isoBoxBase(ctx, 13.2, 3.0, 3.4, 4.2, 3.6, feather, 22.0);
+    _isoBoxBase(ctx, -12.0, 4.4, 2.6, 3.2, 2.6, '#f2b36a', 24.0);
+    _isoBoxBase(ctx, 12.0, 4.4, 2.6, 3.2, 2.6, '#f2b36a', 24.0);
   }
 
+  if (look.halo) {
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255,218,140,.35)'; ctx.lineWidth = 3.4;
+    ctx.beginPath(); ctx.ellipse(0, -41.4, 13.2, 4.1, -.05, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = '#f6d57c'; ctx.lineWidth = 1.7;
+    ctx.beginPath(); ctx.ellipse(0, -41.4, 13.2, 4.1, -.05, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+  }
   // 脖子、头部
   _isoBoxBase(ctx, 0, 0, 6.8, 6.4, 2.8, skinLo, 20.8);
   const HW = 15.8, HD = 14.2, HZ = 22.2, HH = 13.8;
@@ -7458,7 +7852,7 @@ function gachaCardHtml(r, i) {
   const badge = r.isNew ? `<span class="card-tag new">NEW</span>` : (r.bonus ? `<span class="card-tag res">回响余韵 +${r.bonus}◆</span>` : (r.resonance ? `<span class="card-tag res">共鸣 +1</span>` : `<span class="card-tag res">回声</span>`));
   return `<div class="gacha-card rar-${r.rarity}" style="animation-delay:${i * 70}ms">
     <div class="card-frame">
-      <div class="card-art"><img src="${heroArtUrl(h.art, h.rarity)}" alt="${esc(h.name)}"></div>
+      <div class="card-art"><img src="${gachaArtUrl(h.art, r.rarity)}" alt="${esc(h.name)}"></div>
       <div class="card-top"><span class="card-elem elem-${h.element}">${h.element}</span><span class="card-stars">${'★'.repeat(r.rarity)}</span></div>
       ${badge}
       <div class="card-caption"><small>${esc(h.title)}</small><b>${esc(h.name)}</b><span>${RARITY_NAME[r.rarity]} · ${esc(h.role)}</span></div>
@@ -7490,9 +7884,9 @@ function renderGacha() {
           </div>
           <div class="banner-heroes">
             <div class="bh-glow"></div>
-            <img class="bh bh-left" src="${heroArtUrl('selene', 5)}" alt="瑟兰">
-            <img class="bh bh-right" src="${heroArtUrl('hale', 5)}" alt="赫尔">
-            <img class="bh bh-main" src="${heroArtUrl('artis', 5)}" alt="阿尔缇">
+            <img class="bh bh-left" src="${gachaStandeeUrl('selene', 5)}" alt="瑟兰">
+            <img class="bh bh-right" src="${gachaStandeeUrl('hale', 5)}" alt="赫尔">
+            <img class="bh bh-main" src="${gachaStandeeUrl('artis', 5)}" alt="阿尔缇">
           </div>
           <div class="banner-seal">SSR<br><small>常驻</small></div>
         </section>
@@ -7518,13 +7912,16 @@ function renderGacha() {
       </div>
     </div>`;
   let extras = '';
-  if (gacha.busy) extras += `<div class="gacha-loading"><div class="loading-lantern"><i></i></div><div><b>万卷灯亮起来了…</b><small>正在聆听回声</small></div></div>`;
+  if (gacha.busy) extras += `<div class="gacha-loading"><div class="loading-ritual">
+      <span class="ritual-ring ring-a"></span><span class="ritual-ring ring-b"></span>
+      <div class="loading-lantern"><i></i></div>
+    </div><div><b>万卷灯亮起来了…</b><small>正在聆听回声</small></div></div>`;
   if (gacha.results) {
     const results = gacha.results, maxR = Math.max(...results.map(r => r.rarity));
     const head = maxR >= 5 ? '星辉回应了你的呼唤' : maxR >= 4 ? '温热的回声在灯下亮起' : '新的名字被写进了行旅团';
     const sub = maxR >= 5 ? '一道璀璨的星轨落在书页之间。' : maxR >= 4 ? '万卷灯的光，比刚才更亮了一些。' : '即使是微弱的光，也值得被认真记住。';
     const againCount = results.length;
-    extras += `<div class="gacha-results-overlay">
+    extras += `<div class="gacha-results-overlay rare-${maxR}">
       <div class="results-panel ${results.length === 1 ? 'single' : ''}">
         <div class="results-head"><div class="results-kicker">✦ THE ECHOES ANSWER ✦</div><h3>${head}</h3><p>${sub}</p></div>
         <div class="gacha-results-grid ${results.length === 1 ? 'single-grid' : ''}">${results.map((r, i) => gachaCardHtml(r, i)).join('')}</div>
@@ -8019,7 +8416,7 @@ function renderGuideTab(s, editable) {
           ${editable ? `<button class="btn btn-ghost" data-action="menu-title">保存并返回标题</button>` : `<button class="btn btn-ghost" data-action="close-menu">返回标题</button>`}
           <button class="btn btn-danger-soft" data-action="menu-reset">清除存档并重新开始</button>
         </div>
-        <p class="bag-hint">游戏进度会自动保存在本机浏览器中（localStorage）。清理浏览器站点数据会同时清除存档。当前为 v2.2 高清体素版，无联网与内购。</p>
+        <p class="bag-hint">游戏进度会自动保存在本机浏览器中（localStorage）。清理浏览器站点数据会同时清除存档。当前为 v2.3 高清体素版，无联网与内购。</p>
       </section>
     </div>
   </div>`;

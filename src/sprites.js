@@ -692,6 +692,282 @@ function _makeHeroArtCanvas(artId, rare, element, motif) {
   _artCache.set(key, out);
   return out;
 }
+
+/* ============================================================
+ * 唤墨 · 高清回声绘卷
+ * 与探索场景共用新版体素角色，以高分辨率 Canvas 绘制卡面与立绘。
+ * ============================================================ */
+const _gachaArtCache = new Map();
+const _gachaStandeeCache = new Map();
+
+function _gachaRgba(hex, alpha) {
+  const n = parseInt(hex.slice(1), 16);
+  return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${alpha})`;
+}
+function _gachaGlowSet(rare) {
+  if (rare >= 5) return { aura: '#ffe2a1', deep: '#d49a4b', white: '#fff9e9', alpha: .52 };
+  if (rare === 4) return { aura: '#d7c1ff', deep: '#8967bf', white: '#f5edff', alpha: .42 };
+  return { aura: '#b8e3ed', deep: '#5d95ad', white: '#effcff', alpha: .32 };
+}
+function _gachaSpark(x, cx, cy, r, color, alpha = 1, rot = 0) {
+  x.save();
+  x.translate(cx, cy); x.rotate(rot); x.globalAlpha *= alpha; x.fillStyle = color;
+  x.beginPath();
+  for (let i = 0; i < 8; i++) {
+    const rr = i % 2 ? r * .2 : r, a = i * Math.PI / 4 - Math.PI / 2;
+    if (i === 0) x.moveTo(Math.cos(a) * rr, Math.sin(a) * rr);
+    else x.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
+  }
+  x.closePath(); x.fill();
+  x.restore();
+}
+function _gachaFlame(x, cx, cy, w, h, color, alpha = 1) {
+  x.save(); x.globalAlpha *= alpha; x.fillStyle = color;
+  x.beginPath();
+  x.moveTo(cx, cy - h);
+  x.bezierCurveTo(cx + w * .3, cy - h * .55, cx + w * .52, cy - h * .2, cx + w * .38, cy + h * .12);
+  x.bezierCurveTo(cx + w * .25, cy + h * .5, cx - w * .2, cy + h * .48, cx - w * .4, cy + h * .14);
+  x.bezierCurveTo(cx - w * .55, cy - h * .12, cx - w * .12, cy - h * .35, cx, cy - h);
+  x.fill(); x.restore();
+}
+function _gachaMotif(x, W, H, p, motif, rare) {
+  x.save();
+  if (motif === 'flame') {
+    _gachaFlame(x, W * .11, H * .7, W * .105, H * .23, p.low, .34);
+    _gachaFlame(x, W * .89, H * .64, W * .085, H * .2, p.glow, .26);
+    _gachaFlame(x, W * .19, H * .82, W * .06, H * .15, p.glow, .2);
+    for (let i = 0; i < 13; i++) {
+      const fx = _hash(i, 6, 3) * W, fy = H * (.28 + _hash(i, 4, 8) * .5);
+      x.fillStyle = _gachaRgba(i % 2 ? p.glow : '#ffbd7d', .35 + _hash(i, 2, 1) * .5);
+      x.beginPath(); x.arc(fx, fy, 1 + _hash(i, 5, 2) * 2.6, 0, Math.PI * 2); x.fill();
+    }
+  } else if (motif === 'wave') {
+    for (let k = 0; k < 3; k++) {
+      x.beginPath();
+      const base = H * (.6 + k * .07);
+      x.moveTo(-10, base);
+      x.bezierCurveTo(W * .2, base - H * .05, W * .32, base + H * .06, W * .52, base);
+      x.bezierCurveTo(W * .7, base - H * .045, W * .84, base + H * .045, W + 10, base - H * .01);
+      x.strokeStyle = _gachaRgba(k === 1 ? p.glow : p.low, .16 + k * .05);
+      x.lineWidth = 2.2 - k * .35; x.stroke();
+    }
+    for (let i = 0; i < 12; i++) {
+      const bx = _hash(i, 3, 9) * W, by = H * (.27 + _hash(i, 7, 2) * .4);
+      x.strokeStyle = _gachaRgba(p.glow, .3 + _hash(i, 2, 6) * .35);
+      x.lineWidth = 1.4;
+      x.beginPath(); x.arc(bx, by, 3 + _hash(i, 6, 1) * 5, 0, Math.PI * 2); x.stroke();
+    }
+  } else if (motif === 'forest') {
+    for (let i = 0; i < 10; i++) {
+      const lx = _hash(i, 4, 2) * W, ly = H * (.27 + _hash(i, 9, 1) * .47);
+      x.save(); x.translate(lx, ly); x.rotate(_hash(i, 7, 5) * Math.PI * 2);
+      x.fillStyle = _gachaRgba(i % 3 ? p.low : p.glow, .24 + _hash(i, 3, 7) * .25);
+      x.beginPath(); x.ellipse(0, 0, 12 + _hash(i, 2, 9) * 10, 4 + _hash(i, 1, 5) * 3, 0, 0, Math.PI * 2); x.fill();
+      x.restore();
+    }
+    for (let i = 0; i < 5; i++) {
+      const tx = i < 3 ? W * (.08 + i * .045) : W * (.9 - (i - 3) * .04), ty = H * .6;
+      x.strokeStyle = _gachaRgba(p.glow, .26); x.lineWidth = 2;
+      x.beginPath(); x.moveTo(tx, ty + H * .27); x.lineTo(tx, ty); x.stroke();
+      x.fillStyle = _gachaRgba(p.cloud, .55);
+      x.beginPath(); x.ellipse(tx, ty - 6, 22, 48, 0, 0, Math.PI * 2); x.fill();
+    }
+  } else {
+    const nodes = [[.11, .24], [.22, .16], [.3, .29], [.83, .18], [.91, .29], [.77, .34]];
+    x.strokeStyle = _gachaRgba(p.glow, .26); x.lineWidth = 1.1;
+    x.beginPath();
+    x.moveTo(nodes[0][0] * W, nodes[0][1] * H); x.lineTo(nodes[1][0] * W, nodes[1][1] * H); x.lineTo(nodes[2][0] * W, nodes[2][1] * H);
+    x.moveTo(nodes[3][0] * W, nodes[3][1] * H); x.lineTo(nodes[4][0] * W, nodes[4][1] * H); x.lineTo(nodes[5][0] * W, nodes[5][1] * H);
+    x.stroke();
+    nodes.forEach(([u, v], i) => _gachaSpark(x, u * W, v * H, i % 2 ? 5 : 7, i % 2 ? p.glow : '#fff4d6', .82, .2));
+  }
+  // 四散的书页与星尘
+  for (let i = 0; i < 9; i++) {
+    const sx = W * (.08 + _hash(i, 2, 4) * .84), sy = H * (.22 + _hash(i, 7, 3) * .42);
+    const sz = 3 + _hash(i, 5, 8) * 5;
+    x.save(); x.translate(sx, sy); x.rotate(_hash(i, 4, 6) * 1.2 - .6 + (i % 2 ? .7 : -.6));
+    x.fillStyle = _gachaRgba(p.glow, .25 + _hash(i, 1, 7) * .35);
+    x.beginPath(); x.moveTo(-sz, 0); x.lineTo(0, -sz * .5); x.lineTo(sz, 0); x.lineTo(0, sz * .5); x.closePath(); x.fill();
+    x.restore();
+  }
+  x.restore();
+}
+function _gachaStage(x, cx, cy, p, glow) {
+  x.save();
+  x.translate(cx, cy); x.scale(1, .27);
+  const disc = x.createRadialGradient(0, 0, 0, 0, 0, 172);
+  disc.addColorStop(0, _gachaRgba(glow.aura, glow.alpha * .8));
+  disc.addColorStop(.55, _gachaRgba(glow.aura, glow.alpha * .25));
+  disc.addColorStop(1, _gachaRgba(glow.aura, 0));
+  x.fillStyle = disc; x.beginPath(); x.arc(0, 0, 172, 0, Math.PI * 2); x.fill();
+  x.restore();
+  x.save(); x.translate(cx, cy);
+  const rings = [[148, 38, 2, .45], [158, 41, 1, .26], [119, 31, 1.2, .3], [92, 23, 1, .2]];
+  rings.forEach(([rx, ry, lw, a], i) => {
+    x.beginPath(); x.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+    x.lineWidth = lw; x.strokeStyle = _gachaRgba(i === 0 ? glow.white : glow.aura, a); x.stroke();
+  });
+  x.lineWidth = 1;
+  for (let i = 0; i < 28; i++) {
+    const a = i * Math.PI * 2 / 28, r = i % 2 ? 135 : 150;
+    x.beginPath();
+    x.moveTo(Math.cos(a) * (r - 5), Math.sin(a) * ((r - 5) * .26));
+    x.lineTo(Math.cos(a) * (r + 5), Math.sin(a) * ((r + 5) * .26));
+    x.strokeStyle = _gachaRgba(glow.aura, i % 2 ? .28 : .5); x.stroke();
+  }
+  x.restore();
+}
+function _drawGachaBackdrop(x, W, H, p, motif, rare, seed, glow) {
+  const cx = W / 2, cy = H * .35;
+  const bg = x.createLinearGradient(W * .12, 0, W * .84, H);
+  bg.addColorStop(0, '#070b19'); bg.addColorStop(.28, p.top); bg.addColorStop(.66, p.mid); bg.addColorStop(1, '#060a17');
+  x.fillStyle = bg; x.fillRect(0, 0, W, H);
+  const halo = x.createRadialGradient(cx, cy, 8, cx, cy, W * .64);
+  halo.addColorStop(0, _gachaRgba(p.glow, rare >= 5 ? .57 : .41));
+  halo.addColorStop(.34, _gachaRgba(p.glow, .18));
+  halo.addColorStop(1, _gachaRgba(p.glow, 0));
+  x.fillStyle = halo; x.fillRect(0, 0, W, H);
+  // 星海
+  for (let i = 0; i < 150; i++) {
+    const sx = _hash(i, 3, 7) * W, sy = _hash(i, 8, 5) * H * .8;
+    const r = .55 + _hash(i, 5, 1) * 1.9;
+    x.globalAlpha = .18 + _hash(i, 7, 4) * .72;
+    x.fillStyle = i % 8 === 0 ? glow.white : i % 3 === 0 ? p.glow : '#e5e8ff';
+    x.beginPath(); x.arc(sx, sy, r, 0, Math.PI * 2); x.fill();
+  }
+  x.globalAlpha = 1;
+  for (let i = 0; i < 7; i++) {
+    const sx = W * (.12 + _hash(i, 6, 2) * .76), sy = H * (.09 + _hash(i, 4, 6) * .29);
+    _gachaSpark(x, sx, sy, i % 3 === 0 ? 8 : 4, i % 2 ? p.glow : glow.white, .62, .15 * i);
+  }
+  // 旋转光束，被角色与前景遮住中段
+  x.save(); x.translate(cx, cy + 6); x.rotate(seed);
+  const ray = x.createLinearGradient(0, 24, 0, H * .92);
+  ray.addColorStop(0, _gachaRgba(glow.aura, rare >= 5 ? .22 : .15));
+  ray.addColorStop(.52, _gachaRgba(glow.aura, .055));
+  ray.addColorStop(1, _gachaRgba(glow.aura, 0));
+  x.fillStyle = ray;
+  const count = rare >= 5 ? 28 : rare === 4 ? 22 : 18;
+  for (let i = 0; i < count; i++) {
+    x.save(); x.rotate(i * Math.PI * 2 / count);
+    x.beginPath(); x.moveTo(0, 18); x.lineTo(-11, H * .94); x.lineTo(11, H * .94); x.closePath(); x.fill();
+    x.restore();
+  }
+  x.restore();
+  // 天球环与刻度
+  x.save(); x.translate(cx, cy);
+  const ringSpec = [[W * .32, 2, .33], [W * .345, 1, .24], [W * .255, 1.3, .17]];
+  ringSpec.forEach(([r, lw, a], i) => {
+    x.beginPath(); x.arc(0, 0, r, 0, Math.PI * 2);
+    x.lineWidth = lw; x.strokeStyle = _gachaRgba(i === 1 ? glow.white : glow.aura, a); x.stroke();
+  });
+  for (let i = 0; i < 40; i++) {
+    const a = i * Math.PI * 2 / 40, r1 = W * .345, r2 = r1 + (i % 4 === 0 ? 11 : 5);
+    x.beginPath();
+    x.moveTo(Math.cos(a) * r1, Math.sin(a) * r1); x.lineTo(Math.cos(a) * r2, Math.sin(a) * r2);
+    x.lineWidth = i % 4 === 0 ? 1.7 : 1; x.strokeStyle = _gachaRgba(glow.aura, i % 4 === 0 ? .48 : .26); x.stroke();
+  }
+  x.restore();
+  _gachaMotif(x, W, H, p, motif, rare);
+}
+function _makeGachaArtCanvas(artId, rare, element, motif) {
+  const key = `gacha-art|${artId}|${rare}|${element}|${motif}`;
+  if (_gachaArtCache.has(key)) return _gachaArtCache.get(key);
+  const W = 480, H = 600;
+  const c = _mc(W, H), x = c.getContext('2d');
+  x.imageSmoothingEnabled = true;
+  const p = ELEM_BG[element] || ELEM_BG['星'], glow = _gachaGlowSet(rare);
+  const seed = (artId.charCodeAt(0) * .37 + artId.length * .53) % (Math.PI * 2);
+  _drawGachaBackdrop(x, W, H, p, motif, rare, seed, glow);
+  _gachaStage(x, W / 2, H - 92, p, glow);
+  // 角色用新版等距体素模型，按 9 倍分辨率绘制，并叠加柔和轮廓光
+  _gachaContactShadow(x, W / 2, H - 98, 74, 17, .5);
+  const figure = _gachaCharacterLayer(W, H, artId, W / 2, H - 102, 9);
+  x.save(); x.shadowColor = _gachaRgba(glow.aura, rare >= 5 ? .88 : .68); x.shadowBlur = rare >= 5 ? 34 : 24; x.shadowOffsetY = 3;
+  x.drawImage(figure, 0, 0); x.restore();
+  x.drawImage(figure, 0, 0);
+  // 飘到前景的星辉与书页
+  for (let i = 0; i < 11; i++) {
+    const sx = W * (.07 + _hash(i, 5, 3) * .86), sy = H * (.25 + _hash(i, 2, 8) * .48);
+    _gachaSpark(x, sx, sy, i % 3 === 0 ? 8 : 4.5, i % 2 ? glow.white : glow.aura, .38 + _hash(i, 6, 1) * .45, _hash(i, 4, 7) * .9);
+  }
+  // 暗角与底部文字衬底
+  const vg = x.createRadialGradient(W / 2, H * .4, W * .25, W / 2, H * .4, W * .76);
+  vg.addColorStop(0, 'rgba(3,6,16,0)'); vg.addColorStop(1, 'rgba(3,6,15,.6)');
+  x.fillStyle = vg; x.fillRect(0, 0, W, H);
+  const fade = x.createLinearGradient(0, H * .7, 0, H);
+  fade.addColorStop(0, 'rgba(5,8,20,0)'); fade.addColorStop(.56, 'rgba(5,8,20,.38)'); fade.addColorStop(1, 'rgba(4,7,18,.95)');
+  x.fillStyle = fade; x.fillRect(0, H * .7, W, H * .3);
+  x.strokeStyle = _gachaRgba(glow.aura, rare >= 5 ? .42 : .22);
+  x.lineWidth = 1.2; x.strokeRect(8.5, 8.5, W - 17, H - 17);
+  const out = { canvas: c, url: _url(c) };
+  _gachaArtCache.set(key, out);
+  return out;
+}
+function _gachaCharacterLayer(W, H, artId, cx, feetY, scale) {
+  const c = _mc(W, H), x = c.getContext('2d');
+  x.imageSmoothingEnabled = true;
+  x.save(); x.translate(cx, feetY); x.scale(scale, scale);
+  _isoCharacter(x, 0, 0, artId, 'down', 0, 0, 1, false);
+  x.restore();
+  return c;
+}
+function _gachaContactShadow(x, cx, cy, rx, ry, alpha) {
+  x.save(); x.translate(cx, cy); x.scale(rx, ry);
+  const g = x.createRadialGradient(0, 0, 0, 0, 0, 1);
+  g.addColorStop(0, `rgba(2,5,14,${alpha})`); g.addColorStop(.5, `rgba(2,5,14,${alpha * .72})`); g.addColorStop(1, 'rgba(2,5,14,0)');
+  x.fillStyle = g; x.beginPath(); x.arc(0, 0, 1, 0, Math.PI * 2); x.fill();
+  x.restore();
+}
+function gachaArtUrl(artId, rarity) {
+  const meta = _heroArtMeta[artId] || { element: '星', motif: 'star' };
+  return _makeGachaArtCanvas(artId, rarity || 3, meta.element, meta.motif).url;
+}
+function _makeGachaStandeeCanvas(artId, rare, element) {
+  const key = `gacha-standee|${artId}|${rare}|${element}`;
+  if (_gachaStandeeCache.has(key)) return _gachaStandeeCache.get(key);
+  const W = 420, H = 566;
+  const c = _mc(W, H), x = c.getContext('2d');
+  x.imageSmoothingEnabled = true;
+  const p = ELEM_BG[element] || ELEM_BG['星'], glow = _gachaGlowSet(rare);
+  const cx = W / 2, cy = 212;
+  const halo = x.createRadialGradient(cx, cy, 0, cx, cy, 238);
+  halo.addColorStop(0, _gachaRgba(glow.aura, rare >= 5 ? .38 : .26));
+  halo.addColorStop(.44, _gachaRgba(glow.aura, .11));
+  halo.addColorStop(1, _gachaRgba(glow.aura, 0));
+  x.fillStyle = halo; x.fillRect(0, 0, W, H);
+  x.save(); x.translate(cx, cy);
+  x.strokeStyle = _gachaRgba(glow.aura, rare >= 5 ? .38 : .22); x.lineWidth = 2;
+  x.beginPath(); x.arc(0, 0, 158, 0, Math.PI * 2); x.stroke();
+  x.strokeStyle = _gachaRgba(glow.white, .22); x.lineWidth = 1;
+  x.beginPath(); x.arc(0, 0, 171, 0, Math.PI * 2); x.stroke();
+  for (let i = 0; i < 24; i++) {
+    const a = i * Math.PI * 2 / 24;
+    x.beginPath(); x.moveTo(Math.cos(a) * 158, Math.sin(a) * 158); x.lineTo(Math.cos(a) * (i % 3 === 0 ? 178 : 169), Math.sin(a) * (i % 3 === 0 ? 178 : 169));
+    x.lineWidth = i % 3 === 0 ? 1.8 : 1; x.strokeStyle = _gachaRgba(glow.aura, i % 3 === 0 ? .48 : .24); x.stroke();
+  }
+  x.restore();
+  for (let i = 0; i < 7; i++) {
+    const sx = W * (.1 + _hash(i, 3, 5) * .8), sy = H * (.14 + _hash(i, 7, 2) * .32);
+    _gachaSpark(x, sx, sy, i % 2 ? 7 : 4, i % 3 === 0 ? glow.white : p.glow, .66, .2 * i);
+  }
+  _gachaContactShadow(x, cx, H - 20, 86, 21, .5);
+  const figure = _gachaCharacterLayer(W, H, artId, cx, H - 22, 9.8);
+  x.save(); x.shadowColor = _gachaRgba(glow.aura, rare >= 5 ? .82 : .62); x.shadowBlur = rare >= 5 ? 32 : 22; x.shadowOffsetY = 3;
+  x.drawImage(figure, 0, 0); x.restore();
+  x.drawImage(figure, 0, 0);
+  for (let i = 0; i < 4; i++) {
+    const sx = W * (.14 + _hash(i, 8, 4) * .72), sy = H * (.64 + _hash(i, 2, 3) * .16);
+    _gachaSpark(x, sx, sy, 5, i % 2 ? glow.aura : glow.white, .54, .3 * i);
+  }
+  const out = { canvas: c, url: _url(c) };
+  _gachaStandeeCache.set(key, out);
+  return out;
+}
+function gachaStandeeUrl(artId, rarity) {
+  const meta = _heroArtMeta[artId] || { element: '星', motif: 'star' };
+  return _makeGachaStandeeCanvas(artId, rarity || 5, meta.element).url;
+}
 const _heroArtMeta = {
   you: { element: '星', motif: 'star' }, milo: { element: '森', motif: 'forest' }, ron: { element: '焰', motif: 'flame' },
   eve: { element: '潮', motif: 'wave' }, flo: { element: '潮', motif: 'wave' }, xian: { element: '焰', motif: 'flame' },

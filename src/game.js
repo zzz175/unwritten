@@ -1505,7 +1505,7 @@ function gachaCardHtml(r, i) {
   const badge = r.isNew ? `<span class="card-tag new">NEW</span>` : (r.bonus ? `<span class="card-tag res">回响余韵 +${r.bonus}◆</span>` : (r.resonance ? `<span class="card-tag res">共鸣 +1</span>` : `<span class="card-tag res">回声</span>`));
   return `<div class="gacha-card rar-${r.rarity}" style="animation-delay:${i * 70}ms">
     <div class="card-frame">
-      <div class="card-art"><img src="${heroArtUrl(h.art, h.rarity)}" alt="${esc(h.name)}"></div>
+      <div class="card-art"><img src="${gachaArtUrl(h.art, r.rarity)}" alt="${esc(h.name)}"></div>
       <div class="card-top"><span class="card-elem elem-${h.element}">${h.element}</span><span class="card-stars">${'★'.repeat(r.rarity)}</span></div>
       ${badge}
       <div class="card-caption"><small>${esc(h.title)}</small><b>${esc(h.name)}</b><span>${RARITY_NAME[r.rarity]} · ${esc(h.role)}</span></div>
@@ -1537,9 +1537,9 @@ function renderGacha() {
           </div>
           <div class="banner-heroes">
             <div class="bh-glow"></div>
-            <img class="bh bh-left" src="${heroArtUrl('selene', 5)}" alt="瑟兰">
-            <img class="bh bh-right" src="${heroArtUrl('hale', 5)}" alt="赫尔">
-            <img class="bh bh-main" src="${heroArtUrl('artis', 5)}" alt="阿尔缇">
+            <img class="bh bh-left" src="${gachaStandeeUrl('selene', 5)}" alt="瑟兰">
+            <img class="bh bh-right" src="${gachaStandeeUrl('hale', 5)}" alt="赫尔">
+            <img class="bh bh-main" src="${gachaStandeeUrl('artis', 5)}" alt="阿尔缇">
           </div>
           <div class="banner-seal">SSR<br><small>常驻</small></div>
         </section>
@@ -1565,13 +1565,16 @@ function renderGacha() {
       </div>
     </div>`;
   let extras = '';
-  if (gacha.busy) extras += `<div class="gacha-loading"><div class="loading-lantern"><i></i></div><div><b>万卷灯亮起来了…</b><small>正在聆听回声</small></div></div>`;
+  if (gacha.busy) extras += `<div class="gacha-loading"><div class="loading-ritual">
+      <span class="ritual-ring ring-a"></span><span class="ritual-ring ring-b"></span>
+      <div class="loading-lantern"><i></i></div>
+    </div><div><b>万卷灯亮起来了…</b><small>正在聆听回声</small></div></div>`;
   if (gacha.results) {
     const results = gacha.results, maxR = Math.max(...results.map(r => r.rarity));
     const head = maxR >= 5 ? '星辉回应了你的呼唤' : maxR >= 4 ? '温热的回声在灯下亮起' : '新的名字被写进了行旅团';
     const sub = maxR >= 5 ? '一道璀璨的星轨落在书页之间。' : maxR >= 4 ? '万卷灯的光，比刚才更亮了一些。' : '即使是微弱的光，也值得被认真记住。';
     const againCount = results.length;
-    extras += `<div class="gacha-results-overlay">
+    extras += `<div class="gacha-results-overlay rare-${maxR}">
       <div class="results-panel ${results.length === 1 ? 'single' : ''}">
         <div class="results-head"><div class="results-kicker">✦ THE ECHOES ANSWER ✦</div><h3>${head}</h3><p>${sub}</p></div>
         <div class="gacha-results-grid ${results.length === 1 ? 'single-grid' : ''}">${results.map((r, i) => gachaCardHtml(r, i)).join('')}</div>
@@ -2066,7 +2069,7 @@ function renderGuideTab(s, editable) {
           ${editable ? `<button class="btn btn-ghost" data-action="menu-title">保存并返回标题</button>` : `<button class="btn btn-ghost" data-action="close-menu">返回标题</button>`}
           <button class="btn btn-danger-soft" data-action="menu-reset">清除存档并重新开始</button>
         </div>
-        <p class="bag-hint">游戏进度会自动保存在本机浏览器中（localStorage）。清理浏览器站点数据会同时清除存档。当前为 v2.2 高清体素版，无联网与内购。</p>
+        <p class="bag-hint">游戏进度会自动保存在本机浏览器中（localStorage）。清理浏览器站点数据会同时清除存档。当前为 v2.3 高清体素版，无联网与内购。</p>
       </section>
     </div>
   </div>`;

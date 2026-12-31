@@ -1234,7 +1234,7 @@ function _isoCat(ctx, sx, sy, facing = 'down', frame = 0, time = 0, scale = 1) {
 }
 
 /* ASI Game World 风格：大头、短身、厚四肢的体素人物 */
-function _isoCharacter(ctx, sx, sy, artId, facing = 'down', frame = 0, time = 0, scale = 1) {
+function _isoCharacter(ctx, sx, sy, artId, facing = 'down', frame = 0, time = 0, scale = 1, shadow = true) {
   if (artId === 'npc_tuanzi') { _isoCat(ctx, sx, sy, facing, frame, time, scale); return; }
   const look = ART_DEFS[artId] || ART_DEFS.you;
   const walk = frame || 0;
@@ -1246,13 +1246,18 @@ function _isoCharacter(ctx, sx, sy, artId, facing = 'down', frame = 0, time = 0,
   const skin = look.skin, skinLo = look.skinShade || _shade(skin, -.22);
   const cloth = (base, dark) => ({ top: _shade(base, .2), left: dark || _shade(base, -.08), right: _shade(base, -.3) });
   ctx.save(); ctx.translate(sx, sy); ctx.scale(scale, scale);
-  _isoShadow(ctx, 0, 2.2, 16, 6.4, .28);
+  if (shadow) _isoShadow(ctx, 0, 2.2, 16, 6.4, .28);
 
   // 长发与兜帽的后层
   if (look.hairStyle === 'long' || look.hairStyle === 'pony') {
     _isoBoxBase(ctx, artId.length % 2 ? -0.8 : 0.8, 0, 17.4, 15.4, 15.8, look.hair, 21.2);
   }
   if (look.hairStyle === 'hood' && look.hood) _isoBoxBase(ctx, 0, 0, 18.3, 16.4, 15.6, look.hood, 21.6);
+  if (look.tail) {
+    _isoBoxBase(ctx, -11.2, 4.0, 5.0, 4.8, 4.2, look.hair, 6.0);
+    _isoBoxBase(ctx, -13.8, 6.2, 4.2, 4.0, 3.4, look.hair, 10.2);
+    _isoBoxBase(ctx, -15.2, 8.0, 2.8, 3.0, 2.4, look.hairHi || look.hair, 13.4);
+  }
 
   // 双腿：迈步时交替抬起、前后错开
   for (let i = 0; i < 2; i++) {
@@ -1296,9 +1301,10 @@ function _isoCharacter(ctx, sx, sy, artId, facing = 'down', frame = 0, time = 0,
   // 手持物
   const wx = 9.55 + stride * 2.0 + 1.6;
   if (look.weapon === 'lantern') {
-    _isoBoxBase(ctx, wx, 0, 7.0, 7.0, 7.0, '#e9b75f', 3.9);
-    _isoBoxBase(ctx, wx, 0, 8.0, 8.0, 2.0, '#7a5c35', 10.8);
+    _isoBoxBase(ctx, wx, 0, 6.8, 6.8, 7.0, '#e9b75f', 3.9);
+    _isoBoxBase(ctx, wx, 0, 7.8, 7.8, 2.0, '#7a5c35', 10.8);
     _isoBoxBase(ctx, wx, 0, 3.4, 3.4, 3.0, '#ffe4a3', 6.7);
+    _isoBoxBase(ctx, wx, 0, 1.2, 1.2, 4.4, '#7a5c35', 11.4);
   } else if (look.weapon === 'brush') {
     _isoBoxBase(ctx, wx, 0, 2.0, 2.0, 18.5, '#584235', 9.4);
     _isoBoxBase(ctx, wx, 0, 2.8, 2.8, 5.0, look.accent || '#e9c76b', 27.7);
@@ -1312,8 +1318,91 @@ function _isoCharacter(ctx, sx, sy, artId, facing = 'down', frame = 0, time = 0,
   } else if (look.weapon === 'chime') {
     _isoBoxBase(ctx, wx, 0, 3.2, 3.2, 4.2, '#d9b35c', 9.0);
     _isoBoxBase(ctx, wx, 0, 5.4, 5.4, 2.2, '#b28e47', 13.0);
+  } else if (look.weapon === 'orb') {
+    const ox = wx + 0.8;
+    _isoBoxBase(ctx, ox, 0, 5.8, 5.8, 5.8, look.accent || '#e8c27c', 14.4);
+    _isoBoxBase(ctx, ox, 0, 3.8, 3.8, 3.8, '#fff1c0', 16.0);
+    _isoBoxBase(ctx, ox, 0, 2.0, 2.0, 2.0, '#ffffff', 17.6);
+  } else if (look.weapon === 'shield') {
+    const helm = look.helm || '#b8c1c5', dark = look.helmDark || look.topShade || '#7f8b92';
+    _isoBoxBase(ctx, -12.2, 0, 9.2, 5.2, 13.0, helm, 4.6);
+    _isoBoxBase(ctx, -12.2, 0, 7.2, 5.9, 10.6, dark, 5.6);
+    _isoBoxBase(ctx, -12.2, 0, 1.8, 6.2, 8.2, trim, 6.8);
+    _isoBoxBase(ctx, -12.2, 0, 5.6, 6.2, 1.5, trim, 9.3);
+    _isoBoxBase(ctx, 13.0, 0, 1.7, 1.7, 5.2, '#6a4a40', 8.3);
+    _isoBoxBase(ctx, 13.0, 0, 5.4, 2.8, 1.4, trim, 13.2);
+    _isoBoxBase(ctx, 13.0, 0, 2.0, 1.7, 18.0, '#d7dfe4', 14.4);
+    _isoBoxBase(ctx, 13.0, 0, 0.7, 2.0, 16.5, '#f7faf7', 15.4);
+    ctx.fillStyle = '#eef4f5'; ctx.beginPath(); ctx.moveTo(12.0, -32.4); ctx.lineTo(13.0, -36.6); ctx.lineTo(14.0, -32.4); ctx.closePath(); ctx.fill();
+  } else if (look.weapon === 'bow') {
+    ctx.save(); ctx.lineCap = 'round';
+    ctx.strokeStyle = '#6c4c43'; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.moveTo(12.2, -12.0); ctx.quadraticCurveTo(18.8, -22.5, 12.2, -33.0); ctx.stroke();
+    ctx.strokeStyle = look.accent || '#87d2dd'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(12.2, -12.0); ctx.quadraticCurveTo(18.2, -22.5, 12.2, -33.0); ctx.stroke();
+    ctx.strokeStyle = 'rgba(235,247,247,.8)'; ctx.lineWidth = .45;
+    ctx.beginPath(); ctx.moveTo(12.2, -12.0); ctx.lineTo(12.2, -33.0); ctx.stroke();
+    ctx.strokeStyle = '#f5edcf'; ctx.lineWidth = .7;
+    ctx.beginPath(); ctx.moveTo(7.0, -22.2); ctx.lineTo(15.0, -23.6); ctx.stroke();
+    ctx.fillStyle = look.accent || '#87d2dd';
+    ctx.beginPath(); ctx.moveTo(15.2, -23.7); ctx.lineTo(18.1, -24.2); ctx.lineTo(15.8, -21.9); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  } else if (look.weapon === 'katana') {
+    ctx.save(); ctx.translate(12.9, -9.0); ctx.rotate(-.17);
+    ctx.fillStyle = '#e9eef0'; ctx.fillRect(-.8, -23.5, 1.6, 23.5);
+    ctx.fillStyle = '#a8b8c6'; ctx.fillRect(0, -23.5, .7, 23.5);
+    ctx.fillStyle = '#6c4c43'; ctx.fillRect(-1.1, 0, 2.2, 5.0);
+    ctx.fillStyle = trim; ctx.fillRect(-2.5, -.5, 5.0, 1.4);
+    ctx.restore();
+    _px(ctx, 14.2, -27.4, .9, 2.6, look.accent || '#f1c87c');
+    _px(ctx, 14.2, -30.0, .9, .9, '#fff0c4');
+  } else if (look.weapon === 'greatsword') {
+    ctx.save();
+    ctx.fillStyle = '#9ba9b8'; ctx.beginPath(); ctx.moveTo(12.4, -6.5); ctx.lineTo(14.0, -35.0); ctx.lineTo(16.0, -43.5); ctx.lineTo(18.6, -35.0); ctx.lineTo(17.7, -6.5); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#e3ebef'; ctx.beginPath(); ctx.moveTo(13.4, -7.0); ctx.lineTo(14.6, -34.6); ctx.lineTo(16.0, -42.0); ctx.lineTo(16.3, -34.6); ctx.lineTo(15.7, -7.0); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#8392a4'; ctx.beginPath(); ctx.moveTo(16.4, -7); ctx.lineTo(16.2, -35); ctx.lineTo(17.8, -34.5); ctx.lineTo(17.3, -7); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = trim; ctx.fillRect(10.0, -7.6, 9.8, 2.0);
+    ctx.fillStyle = '#4d3336'; ctx.fillRect(14.1, -5.8, 2.2, 6.0);
+    ctx.fillStyle = trim; ctx.fillRect(13.5, 0, 3.4, 1.1);
+    ctx.fillStyle = '#ffbf72'; ctx.beginPath(); ctx.moveTo(15.4, -39); ctx.lineTo(18.3, -40); ctx.lineTo(16.7, -37.2); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  } else if (look.weapon === 'hourglass') {
+    const hx = wx + 0.8;
+    _isoBoxBase(ctx, hx, 0, 2.0, 2.0, 23.0, '#392c50', 5.0);
+    _isoBoxBase(ctx, hx, 0, 6.4, 4.8, 1.6, trim, 27.0);
+    _isoBoxBase(ctx, hx, 0, 6.4, 4.8, 1.6, trim, 17.2);
+    _isoBoxBase(ctx, hx, 0, 4.0, 3.2, 3.0, '#c7e7e3', 24.0);
+    _isoBoxBase(ctx, hx, 0, 2.2, 2.2, 2.0, '#f2c97e', 24.6);
+    _isoBoxBase(ctx, hx, 0, 4.0, 3.2, 3.2, '#b3d8db', 18.8);
+    _isoBoxBase(ctx, hx, 0, 1.4, 2.2, 2.2, '#ddeeed', 22.0);
+    _isoBoxBase(ctx, hx, 0, 2.4, 2.4, 2.2, '#f2c97e', 20.0);
+    _isoBoxBase(ctx, hx, 0, 1.2, 1.2, 4.0, trim, 28.6);
+  } else if (look.weapon === 'quill') {
+    const qx = wx + 0.3;
+    _isoBoxBase(ctx, qx, 0, 1.8, 1.8, 22.0, '#c9d5ec', 8.8);
+    ctx.save(); ctx.fillStyle = '#edf2fc';
+    ctx.beginPath(); ctx.moveTo(qx - 1.5, -16.8); ctx.quadraticCurveTo(qx - 5.5, -26.5, qx + .2, -39.0); ctx.quadraticCurveTo(qx + 5.5, -28.0, qx + 2.0, -16.8); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#7dbcc5'; ctx.beginPath(); ctx.moveTo(qx + .2, -37.0); ctx.lineTo(qx + 1.0, -18.0); ctx.lineTo(qx + 2.2, -18.0); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+  if (look.featherMantle) {
+    const fm = look.cape || '#83423a', feather = look.hair || '#b54738';
+    _isoBoxBase(ctx, -11.4, 2.2, 5.6, 5.0, 4.5, fm, 19.0);
+    _isoBoxBase(ctx, 11.4, 2.2, 5.6, 5.0, 4.5, fm, 19.0);
+    _isoBoxBase(ctx, -13.2, 3.0, 3.4, 4.2, 3.6, feather, 22.0);
+    _isoBoxBase(ctx, 13.2, 3.0, 3.4, 4.2, 3.6, feather, 22.0);
+    _isoBoxBase(ctx, -12.0, 4.4, 2.6, 3.2, 2.6, '#f2b36a', 24.0);
+    _isoBoxBase(ctx, 12.0, 4.4, 2.6, 3.2, 2.6, '#f2b36a', 24.0);
   }
 
+  if (look.halo) {
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255,218,140,.35)'; ctx.lineWidth = 3.4;
+    ctx.beginPath(); ctx.ellipse(0, -41.4, 13.2, 4.1, -.05, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = '#f6d57c'; ctx.lineWidth = 1.7;
+    ctx.beginPath(); ctx.ellipse(0, -41.4, 13.2, 4.1, -.05, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+  }
   // 脖子、头部
   _isoBoxBase(ctx, 0, 0, 6.8, 6.4, 2.8, skinLo, 20.8);
   const HW = 15.8, HD = 14.2, HZ = 22.2, HH = 13.8;
