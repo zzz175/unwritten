@@ -34,6 +34,18 @@ const world = {
   paper: { x: 0, y: 0, flap: 0, init: false },
   safePos: null, saveTimer: 0, saveDirty: false, stepTimer: 0, promptSig: '', promptTimer: 0, contactLock: 0
 };
+const NPC_WALK_CONFIG = {
+  azhu: { speed: 22, radius: 60, stop: 46, pauseMin: 1.4, pauseMax: 3.0 },
+  tuanzi: { speed: 29, radius: 82, stop: 40, pauseMin: .7, pauseMax: 2.0 },
+  ali: { speed: 26, radius: 76, stop: 46, pauseMin: 1.0, pauseMax: 2.5 },
+  wend: { speed: 21, radius: 64, stop: 46, pauseMin: 1.6, pauseMax: 3.2 },
+  lizi: { speed: 28, radius: 80, stop: 46, pauseMin: .9, pauseMax: 2.3 },
+  atika: { speed: 23, radius: 70, stop: 46, pauseMin: 1.4, pauseMax: 2.8 },
+  zhuzhu: { speed: 30, radius: 84, stop: 46, pauseMin: .8, pauseMax: 2.0 }
+};
+const NPC_WALK_DEFAULT = { speed: 25, radius: 72, stop: 46, pauseMin: 1.2, pauseMax: 2.8 };
+const NPC_WALK_DIRS = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]];
+const npcWorld = { chapter: 0, list: [], byId: new Map() };
 
 /* ---------------- 存档 ---------------- */
 function newState() {
@@ -310,6 +322,7 @@ function setupChapterRuntime(ch) {
   world.player.moving = false; world.player.walkTime = 0;
   world.paper = { x: p.x - 22, y: p.y - 42, flap: 0, init: true };
   world.safePos = { x: p.x, y: p.y };
+  initNpcWorld(ch);
   const m = getMap(ch);
   world.camera.x = clamp(p.x - CAM_X_BIAS, 0, Math.max(0, def.w * 32 - 480));
   world.camera.y = clamp(p.y - CAM_Y_BIAS, 0, Math.max(0, def.h * 32 - 270));
@@ -447,7 +460,8 @@ let battle = null;
 /* ============================================================
  * 探索：移动、碰撞、交互
  * ============================================================ */
-function canStand(x, y) {
+function canStandEnv(x, y) {
+  if (!state) return false;
   const m = getMap(state.chapter);
   const pts = [[x - 7, y - 3], [x + 7, y - 3], [x - 7, y + 6], [x + 7, y + 6], [x, y + 8]];
   for (const [px, py] of pts) {
@@ -467,12 +481,116 @@ function canStand(x, y) {
       if (px > 22 * 32 - 2 && px < 24 * 32 + 2 && py > 10 * 32 + 10 && py < 13 * 32 + 8) return false;
     }
   }
+  return true;
+}
+function canStand(x, y) {
+  if (!canStandEnv(x, y)) return false;
+  const def = MAP_DEFS[state.chapter];
   // NPC 也有小小的碰撞体
-  for (const n of (m.def.npcs || [])) {
-    const p = entityPos(n), dx = x - p.x, dy = y - (p.y - 3);
+  for (const n of (def.npcs || [])) {
+    const p = npcCurrentPos(n), dx = x - p.x, dy = y - (p.y - 3);
     if (dx * dx + dy * dy < 13 * 13) return false;
   }
   return true;
+}
+function initNpcWorld(ch) {
+  const def = MAP_DEFS[ch];
+  npcWorld.chapter = ch;
+  npcWorld.list = [];
+  npcWorld.byId = new Map();
+  for (const n of (def.npcs || [])) {
+    const p = entityPos(n), cfg = NPC_WALK_CONFIG[n.id] || NPC_WALK_DEFAULT;
+    const item = {
+      id: n.id, def: n, x: p.x, y: p.y, homeX: p.x, homeY: p.y,
+      facing: n.facing || 'down', moving: false, walkTime: 0, moveTime: 0,
+      pause: .35 + Math.random() * 1.05, ix: 0, iy: 0,
+      speed: cfg.speed, radius: cfg.radius, stop: cfg.stop, pauseMin: cfg.pauseMin, pauseMax: cfg.pauseMax
+    };
+    npcWorld.list.push(item);
+    npcWorld.byId.set(item.id, item);
+  }
+}
+function npcWalkInfo(n) {
+  if (!state || !n || npcWorld.chapter !== state.chapter) return null;
+  return npcWorld.byId.get(n.id) || null;
+}
+function npcCurrentPos(n) {
+  const live = npcWalkInfo(n);
+  return live ? { x: live.x, y: live.y } : entityPos(n);
+}
+function npcDirVector(ix, iy) {
+  let dx = ix + iy, dy = -ix + iy;
+  const len = Math.hypot(dx, dy);
+  return len ? [dx / len, dy / len] : [0, 0];
+}
+function npcFacingFromScreen(ix, iy) {
+  if (Math.abs(ix) >= Math.abs(iy)) return ix > 0 ? 'right' : ix < 0 ? 'left' : 'down';
+  return iy > 0 ? 'down' : 'up';
+}
+function npcFacingToward(x, y, tx, ty) {
+  const dx = tx - x, dy = ty - y, sx = dx - dy, sy = dx + dy;
+  if (Math.abs(sx) >= Math.abs(sy)) return sx > 0 ? 'right' : sx < 0 ? 'left' : 'down';
+  return sy > 0 ? 'down' : 'up';
+}
+function canNpcMoveTo(x, y, self) {
+  if (!canStandEnv(x, y)) return false;
+  const p = world.player, gap = self.id === 'tuanzi' ? 15 : 20;
+  if (Math.hypot(x - p.x, y - (p.y - 3)) < gap) return false;
+  for (const other of npcWorld.list) {
+    if (other.id === self.id) continue;
+    if (Math.hypot(x - other.x, y - (other.y - 3)) < 23) return false;
+  }
+  return true;
+}
+function npcPickDirection(n) {
+  const hx = n.homeX - n.x, hy = n.homeY - n.y, dist = Math.hypot(hx, hy);
+  let homeDir = null;
+  if (dist > n.radius * .72) {
+    const sx = hx - hy, sy = hx + hy, ax = Math.abs(sx), ay = Math.abs(sy), mx = Math.max(ax, ay) || 1;
+    const ix = ax > mx * .35 ? Math.sign(sx) : 0, iy = ay > mx * .35 ? Math.sign(sy) : 0;
+    if (ix || iy) homeDir = [ix, iy];
+  }
+  let chosen = null;
+  for (let tries = 0; tries < 10; tries++) {
+    let d;
+    if (homeDir && tries < 3) d = homeDir;
+    else d = NPC_WALK_DIRS[Math.floor(Math.random() * NPC_WALK_DIRS.length)];
+    const [dx, dy] = npcDirVector(d[0], d[1]);
+    if (canNpcMoveTo(n.x + dx * 8, n.y + dy * 8, n)) { chosen = d; break; }
+  }
+  if (!chosen) chosen = homeDir || NPC_WALK_DIRS[Math.floor(Math.random() * NPC_WALK_DIRS.length)];
+  n.ix = chosen[0]; n.iy = chosen[1];
+  n.moving = true; n.moveTime = 1.15 + Math.random() * 2.0; n.walkTime = 0;
+  n.facing = npcFacingFromScreen(n.ix, n.iy);
+}
+function updateNpcs(dt) {
+  if (!state || !npcWorld.list.length) return;
+  if (npcWorld.chapter !== state.chapter) initNpcWorld(state.chapter);
+  if (ui.transitioning) return;
+  const p = world.player;
+  for (const n of npcWorld.list) {
+    const nearPlayer = Math.hypot(p.x - n.x, p.y - n.y) < n.stop;
+    if (nearPlayer) {
+      if (n.moving) { n.moving = false; n.walkTime = 0; }
+      n.facing = npcFacingToward(n.x, n.y, p.x, p.y - 3);
+      n.pause = Math.max(n.pause, .22);
+      continue;
+    }
+    if (n.moving) {
+      const [dx, dy] = npcDirVector(n.ix, n.iy), step = n.speed * dt;
+      let moved = false;
+      if (canNpcMoveTo(n.x + dx * step, n.y, n)) { n.x += dx * step; moved = true; }
+      if (canNpcMoveTo(n.x, n.y + dy * step, n)) { n.y += dy * step; moved = true; }
+      n.moveTime -= dt;
+      if (moved) n.walkTime += dt;
+      else { n.moving = false; n.walkTime = 0; n.pause = .35 + Math.random() * .65; }
+      if (Math.hypot(n.x - n.homeX, n.y - n.homeY) > n.radius) { n.moving = false; n.walkTime = 0; n.pause = .45 + Math.random() * .55; }
+      if (n.moving && n.moveTime <= 0) { n.moving = false; n.walkTime = 0; n.pause = (n.pauseMin + Math.random() * (n.pauseMax - n.pauseMin)) * .8; }
+    } else {
+      n.pause -= dt;
+      if (n.pause <= 0) npcPickDirection(n);
+    }
+  }
 }
 function updateWorld(dt) {
   if (!state) return;
@@ -503,6 +621,7 @@ function updateWorld(dt) {
     }
   } else { p.walkTime = 0; world.stepTimer = 0; }
   if (state.pos.x !== p.x || state.pos.y !== p.y) { state.pos = { x: p.x, y: p.y }; state.facing = p.facing; }
+  updateNpcs(dt);
 
   // 相机
   const camTX = clamp(p.x - CAM_X_BIAS, 0, Math.max(0, m.w * 32 - 480));
@@ -550,12 +669,14 @@ function updateWorld(dt) {
 function nearestInteractable() {
   if (!state) return null;
   const ch = state.chapter, def = MAP_DEFS[ch], p = world.player, list = [];
-  const add = (id, tx, ty, label, action, extraY = -4) => {
-    const pos = cellPos(tx, ty);
-    const d = Math.hypot(p.x - pos.x, p.y - (pos.y + extraY));
+  const addAt = (id, wx, wy, label, action, extraY = -4) => {
+    const d = Math.hypot(p.x - wx, p.y - (wy + extraY));
     if (d <= 50) list.push({ id, label, action, dist: d });
   };
-  for (const n of (def.npcs || [])) add('npc_' + n.id, n.tx, n.ty, `与 ${SPEAKERS[n.id].name} 交谈`, () => talkNpc(n.id));
+  const add = (id, tx, ty, label, action, extraY = -4) => {
+    const pos = cellPos(tx, ty); addAt(id, pos.x, pos.y, label, action, extraY);
+  };
+  for (const n of (def.npcs || [])) { const q = npcCurrentPos(n); addAt('npc_' + n.id, q.x, q.y, `与 ${SPEAKERS[n.id].name} 交谈`, () => talkNpc(n.id)); }
   for (const c of (def.chests || [])) if (!state.chests[c.id]) add('chest_' + c.id, c.tx, c.ty, '打开宝箱', () => openChest(c));
   for (const e of (def.enemies || [])) if (e.boss && !state.defeated[e.id]) add('boss_' + e.id, e.tx, e.ty, '挑战 ' + ENEMY_DEFS[e.kind].name, () => interactBoss(e), -10);
   for (const x of (def.exits || [])) {
@@ -1140,7 +1261,7 @@ function objectiveWorldPos() {
   if (!t || !state.chapter) return null;
   if (t.type === 'gacha') return null;
   const def = MAP_DEFS[state.chapter];
-  if (t.type === 'npc') { const n = (def.npcs || []).find(n => n.id === t.id); return n ? entityPos(n) : null; }
+  if (t.type === 'npc') { const n = (def.npcs || []).find(n => n.id === t.id); return n ? npcCurrentPos(n) : null; }
   if (t.type === 'enemy') { const e = (def.enemies || []).find(e => e.id === t.id); return e ? entityPos(e) : null; }
   if (t.type === 'exit') { const e = (def.exits || []).find(e => e.id === t.id); return e ? entityPos(e) : null; }
   if (t.type === 'altar' && def.altar) return cellPos(def.altar.tx, def.altar.ty);
@@ -1945,7 +2066,7 @@ function renderGuideTab(s, editable) {
           ${editable ? `<button class="btn btn-ghost" data-action="menu-title">保存并返回标题</button>` : `<button class="btn btn-ghost" data-action="close-menu">返回标题</button>`}
           <button class="btn btn-danger-soft" data-action="menu-reset">清除存档并重新开始</button>
         </div>
-        <p class="bag-hint">游戏进度会自动保存在本机浏览器中（localStorage）。清理浏览器站点数据会同时清除存档。当前为 v2.1 高清体素版，无联网与内购。</p>
+        <p class="bag-hint">游戏进度会自动保存在本机浏览器中（localStorage）。清理浏览器站点数据会同时清除存档。当前为 v2.2 高清体素版，无联网与内购。</p>
       </section>
     </div>
   </div>`;
@@ -2923,6 +3044,7 @@ function initGame() {
     getState: () => state, getMode: () => mode, getBattle: () => battle, getWorld: () => world, getDialogue: () => dialogue,
     getContract: () => state && state.contract,
     getLook: () => state && state.look, getCreator: () => ({ open: isCharacterCreatorOpen(), draft: characterCreator.draft }),
+    getNpcs: () => npcWorld.list.map(n => ({ id: n.id, x: n.x, y: n.y, homeX: n.homeX, homeY: n.homeY, moving: n.moving, facing: n.facing, walkTime: n.walkTime })),
     getMeta: () => meta, getMaps: () => MAP_DEFS, getStages: () => STAGES, getEndings: () => ENDINGS,
     startNew: () => startNewGameConfirmed(), continueGame: () => continueSavedGame(), save: () => saveState(), load: () => loadState(),
     goToChapter, openMenu, openGacha, startBattle, beginBattleFromMap, setupChapterRuntime, updateHud, renderHud, renderGacha, renderMenu,

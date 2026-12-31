@@ -1017,7 +1017,7 @@ function _isoEnemySprite(kind) {
 /* ============================================================
  * 旅人与 NPC 的体素行走图
  * ============================================================ */
-function _isoCat(ctx, sx, sy, time, scale = 1) {
+function _isoCatLegacy(ctx, sx, sy, time, scale = 1) {
   ctx.save(); ctx.translate(sx, sy); ctx.scale(scale, scale);
   _isoShadow(ctx, 0, 2, 12, 5, .24);
   const bob = Math.sin(time * 1.8) * .7;
@@ -1031,8 +1031,8 @@ function _isoCat(ctx, sx, sy, time, scale = 1) {
   _px(ctx, 5, -19, 2, 1, '#bd806f');
   ctx.restore();
 }
-function _isoCharacter(ctx, sx, sy, artId, facing = 'down', frame = 0, time = 0, scale = 1) {
-  if (artId === 'npc_tuanzi') { _isoCat(ctx, sx, sy, time, scale); return; }
+function _isoCharacterLegacy(ctx, sx, sy, artId, facing = 'down', frame = 0, time = 0, scale = 1) {
+  if (artId === 'npc_tuanzi') { _isoCatLegacy(ctx, sx, sy, time, scale); return; }
   const look = ART_DEFS[artId] || ART_DEFS.you;
   const walk = frame || 0;
   const expr = look.expression || 'gentle', mark = look.faceMark || 'none';
@@ -1192,6 +1192,242 @@ function _isoCharacter(ctx, sx, sy, artId, facing = 'down', frame = 0, time = 0,
   ctx.restore();
 }
 
+/* ASI Game World 风格：大头短身、厚实四肢的四足小兽 */
+function _isoCat(ctx, sx, sy, facing = 'down', frame = 0, time = 0, scale = 1) {
+  ctx.save(); ctx.translate(sx, sy); ctx.scale(scale, scale);
+  _isoShadow(ctx, 0, 2, 13.2, 5.6, .25);
+  const walk = frame || 0;
+  const bob = walk ? (walk === 1 ? -0.7 : 0.7) : 0;
+  const dir = facing === 'left' ? -1 : 1;
+  const headX = dir * 6.0;
+  const tailSway = Math.sin(time * 2.1) * 1.2 + (walk ? Math.sin(time * 9) * 1.1 : 0);
+  _isoBoxBase(ctx, -dir * 9.6 + tailSway * .35, 2.2, 4.2, 4.2, 6.6, '#c68e54', 9.2);
+  _isoBoxBase(ctx, -dir * 10.2 + tailSway * .7, 1.2, 3.6, 3.6, 4.8, '#c68e54', 14.0);
+  _isoBoxBase(ctx, -dir * 10.6 + tailSway, 0.3, 3.2, 3.2, 3.0, '#f0cf9b', 17.5);
+  const legs = [
+    [dir * 4.8 - 2.4, 1.25, 0], [dir * 4.8 + 2.4, -1.25, 1],
+    [-dir * 4.8 - 2.4, 1.25, 1], [-dir * 4.8 + 2.4, -1.25, 0]
+  ];
+  for (const [lx, ly, pair] of legs) {
+    const lift = (walk === 1 && pair === 0) || (walk === 2 && pair === 1) ? 2.3 : 0;
+    _isoBoxBase(ctx, lx, ly, 4.4, 4.5, 4.2, '#cf985b', lift);
+    _isoBoxBase(ctx, lx, ly, 4.5, 4.6, 1.2, '#b9824e', lift + 3.4);
+  }
+  _isoBoxBase(ctx, 0, bob, 21.0, 13.0, 9.2, '#d6a063', 4.2);
+  _isoBoxBase(ctx, 1.2, bob, 12.0, 11.4, 1.0, '#e6b77c', 13.0);
+  _isoBoxBase(ctx, headX, bob, 12.8, 11.6, 10.8, '#e6b77c', 11.3);
+  _isoBoxBase(ctx, headX, bob, 9.6, 10.0, 1.0, '#f0c38c', 21.8);
+  _isoBoxBase(ctx, headX - 4.1, bob, 4.2, 4.4, 5.4, '#d6a063', 21.3);
+  _isoBoxBase(ctx, headX + 4.1, bob, 4.2, 4.4, 5.4, '#d6a063', 21.3);
+  _isoBoxBase(ctx, headX - 4.1, bob, 2.3, 2.8, 2.6, '#c17d76', 24.3);
+  _isoBoxBase(ctx, headX + 4.1, bob, 2.3, 2.8, 2.6, '#c17d76', 24.3);
+  if (facing !== 'up') {
+    const side = facing === 'left' ? 'left' : 'right';
+    _isoFaceQuad(ctx, headX, bob, 12.8, 11.6, 10.8, side, .25, .37, .25, .43, '#2d2b2d', 11.3);
+    _isoFaceQuad(ctx, headX, bob, 12.8, 11.6, 10.8, side, .63, .75, .25, .43, '#2d2b2d', 11.3);
+    _isoFaceQuad(ctx, headX, bob, 12.8, 11.6, 10.8, side, .28, .32, .28, .34, '#e9e3a7', 11.3);
+    _isoFaceQuad(ctx, headX, bob, 12.8, 11.6, 10.8, side, .66, .70, .28, .34, '#e9e3a7', 11.3);
+    _isoFaceQuad(ctx, headX, bob, 12.8, 11.6, 10.8, side, .44, .56, .46, .53, '#b97d79', 11.3);
+    _isoFaceQuad(ctx, headX, bob, 12.8, 11.6, 10.8, side, .40, .60, .59, .62, '#8f5d54', 11.3);
+  }
+  ctx.restore();
+}
+
+/* ASI Game World 风格：大头、短身、厚四肢的体素人物 */
+function _isoCharacter(ctx, sx, sy, artId, facing = 'down', frame = 0, time = 0, scale = 1) {
+  if (artId === 'npc_tuanzi') { _isoCat(ctx, sx, sy, facing, frame, time, scale); return; }
+  const look = ART_DEFS[artId] || ART_DEFS.you;
+  const walk = frame || 0;
+  const expr = look.expression || 'gentle', mark = look.faceMark || 'none';
+  const stride = walk === 1 ? 1 : walk === 2 ? -1 : 0;
+  const bob = walk ? (walk === 1 ? -0.8 : 0.8) : 0;
+  const trim = look.trim || look.accent || '#ecc878';
+  const scarf = look.scarf || look.trim || look.cape || look.topShade || look.top;
+  const skin = look.skin, skinLo = look.skinShade || _shade(skin, -.22);
+  const cloth = (base, dark) => ({ top: _shade(base, .2), left: dark || _shade(base, -.08), right: _shade(base, -.3) });
+  ctx.save(); ctx.translate(sx, sy); ctx.scale(scale, scale);
+  _isoShadow(ctx, 0, 2.2, 16, 6.4, .28);
+
+  // 长发与兜帽的后层
+  if (look.hairStyle === 'long' || look.hairStyle === 'pony') {
+    _isoBoxBase(ctx, artId.length % 2 ? -0.8 : 0.8, 0, 17.4, 15.4, 15.8, look.hair, 21.2);
+  }
+  if (look.hairStyle === 'hood' && look.hood) _isoBoxBase(ctx, 0, 0, 18.3, 16.4, 15.6, look.hood, 21.6);
+
+  // 双腿：迈步时交替抬起、前后错开
+  for (let i = 0; i < 2; i++) {
+    const side = i === 0 ? -1 : 1;
+    const lift = (walk === 1 && i === 0) || (walk === 2 && i === 1) ? 3.0 : 0;
+    const lx = side * 4.55 + (i === 0 ? stride : -stride) * 1.9;
+    _isoBoxBase(ctx, lx, 0, 5.4, 5.6, 3.4, look.boots || '#4d3b36', lift);
+    _isoBoxBase(ctx, lx, 0, 5.0, 5.3, 6.3, look.pants || '#353a50', lift + 3.2);
+    _isoBoxBase(ctx, lx, 0, 5.25, 5.45, 0.9, _shade(look.boots || '#4d3b36', -.2), lift + 3.1);
+  }
+  if (look.robe) {
+    _isoBoxBase(ctx, 0, 0, 16.4, 12.8, 10.8, look.topShade || look.top, 2.9);
+    _isoFaceQuad(ctx, 0, 0, 16.4, 12.8, 10.8, 'right', .02, .98, 0, .1, trim, 2.9);
+    _isoFaceQuad(ctx, 0, 0, 16.4, 12.8, 10.8, 'left', .02, .98, 0, .1, trim, 2.9);
+  }
+
+  // 身体：随步伐轻微起伏
+  ctx.save(); ctx.translate(0, bob);
+  _isoBox(ctx, 0, 0, 14.2, 11.2, 12.8, cloth(look.top, look.topShade), 8.8);
+  _isoFaceQuad(ctx, 0, 0, 14.2, 11.2, 12.8, 'right', .34, .66, .1, .36, scarf, 8.8);
+  _isoFaceQuad(ctx, 0, 0, 14.2, 11.2, 12.8, 'right', .02, .98, .28, .42, look.belt || trim, 8.8);
+  _isoFaceQuad(ctx, 0, 0, 14.2, 11.2, 12.8, 'left', .02, .98, .28, .42, look.belt || trim, 8.8);
+  _isoFaceQuad(ctx, 0, 0, 14.2, 11.2, 12.8, 'right', 0, 1, .02, .075, trim, 8.8);
+  _isoFaceQuad(ctx, 0, 0, 14.2, 11.2, 12.8, 'left', 0, 1, .02, .075, trim, 8.8);
+  _isoBoxBase(ctx, 0, 0, 10.8, 9.2, 2.8, scarf, 20.5);
+
+  // 手臂、袖口、手掌
+  for (let i = 0; i < 2; i++) {
+    const side = i === 0 ? -1 : 1;
+    const swing = (i === 0 ? -stride : stride) * 2.0;
+    const ax = side * 9.55 + swing;
+    _isoBox(ctx, ax, 0, 4.8, 5.2, 11.0, cloth(look.top, look.topShade), 11.5);
+    _isoBoxBase(ctx, ax, 0, 5.0, 5.4, 1.5, trim, 11.2);
+    _isoBoxBase(ctx, ax, 0, 4.2, 4.5, 3.4, look.armor ? (look.helm || '#9aa0ad') : skin, 8.1);
+  }
+  if (look.armor) {
+    _isoBoxBase(ctx, -10.0, 0, 6.4, 6.6, 4.0, look.helm || trim, 21.3);
+    _isoBoxBase(ctx, 10.0, 0, 6.4, 6.6, 4.0, look.helm || trim, 21.3);
+  }
+
+  // 手持物
+  const wx = 9.55 + stride * 2.0 + 1.6;
+  if (look.weapon === 'lantern') {
+    _isoBoxBase(ctx, wx, 0, 7.0, 7.0, 7.0, '#e9b75f', 3.9);
+    _isoBoxBase(ctx, wx, 0, 8.0, 8.0, 2.0, '#7a5c35', 10.8);
+    _isoBoxBase(ctx, wx, 0, 3.4, 3.4, 3.0, '#ffe4a3', 6.7);
+  } else if (look.weapon === 'brush') {
+    _isoBoxBase(ctx, wx, 0, 2.0, 2.0, 18.5, '#584235', 9.4);
+    _isoBoxBase(ctx, wx, 0, 2.8, 2.8, 5.0, look.accent || '#e9c76b', 27.7);
+    _isoBoxBase(ctx, wx, 0, 1.6, 1.6, 2.8, '#273955', 32.5);
+  } else if (look.weapon === 'staff') {
+    _isoBoxBase(ctx, wx, 0, 2.2, 2.2, 31.0, '#6d5438', 2.0);
+    _isoBoxBase(ctx, wx, 0, 4.8, 4.8, 4.6, look.accent || '#e0c27a', 32.6);
+  } else if (look.weapon === 'book') {
+    _isoBoxBase(ctx, wx, 0, 7.4, 6.2, 3.3, look.cape || '#5b4c6b', 10.0);
+    _isoBoxBase(ctx, wx, 0, 6.4, 5.3, 1.6, '#e9ddbd', 13.2);
+  } else if (look.weapon === 'chime') {
+    _isoBoxBase(ctx, wx, 0, 3.2, 3.2, 4.2, '#d9b35c', 9.0);
+    _isoBoxBase(ctx, wx, 0, 5.4, 5.4, 2.2, '#b28e47', 13.0);
+  }
+
+  // 脖子、头部
+  _isoBoxBase(ctx, 0, 0, 6.8, 6.4, 2.8, skinLo, 20.8);
+  const HW = 15.8, HD = 14.2, HZ = 22.2, HH = 13.8;
+  _isoBoxBase(ctx, 0, 0, HW, HD, HH, skin, HZ);
+
+  // 脸部：表情、眼神、眼镜、面纹
+  if (facing !== 'up') {
+    const side = facing === 'left' ? 'left' : 'right';
+    const eye = look.eye || '#283049';
+    const blink = time > 0 && Math.sin(time * 1.27 + sx * .021 + sy * .007) > .985;
+    const eyeW = expr === 'bright' ? .13 : .115;
+    const eyeTop = expr === 'bright' ? .21 : expr === 'calm' ? .3 : .26;
+    const eyeBot = expr === 'bright' ? .43 : expr === 'calm' ? .4 : .41;
+    if (look.glasses) {
+      _isoFaceQuad(ctx, 0, 0, HW, HD, HH, side, .24, .46, .22, .48, look.glassesColor || '#e8c882', HZ, .09);
+      _isoFaceQuad(ctx, 0, 0, HW, HD, HH, side, .54, .76, .22, .48, look.glassesColor || '#e8c882', HZ, .09);
+    }
+    if (!blink) {
+      _isoFaceQuad(ctx, 0, 0, HW, HD, HH, side, .3, .3 + eyeW, eyeTop, eyeBot, eye, HZ);
+      _isoFaceQuad(ctx, 0, 0, HW, HD, HH, side, .58, .58 + eyeW, eyeTop, eyeBot, eye, HZ);
+      if (expr === 'gentle' || expr === 'bright') {
+        _isoFaceQuad(ctx, 0, 0, HW, HD, HH, side, .318, .35, eyeTop + .015, eyeTop + .085, '#fff8e6', HZ, .9);
+        _isoFaceQuad(ctx, 0, 0, HW, HD, HH, side, .598, .63, eyeTop + .015, eyeTop + .085, '#fff8e6', HZ, .9);
+      }
+    }
+    if (expr === 'calm' || expr === 'sharp') {
+      const brow = _shade(look.hair || '#3c3341', -.12);
+      _isoFaceQuad(ctx, 0, 0, HW, HD, HH, side, .24, .43, .11, .15, brow, HZ);
+      _isoFaceQuad(ctx, 0, 0, HW, HD, HH, side, .56, .75, .11, .15, brow, HZ);
+    }
+    if (look.glasses) {
+      const gc = look.glassesColor || '#e8c882';
+      const gl = (u0, u1) => {
+        _isoFaceQuad(ctx, 0, 0, HW, HD, HH, side, u0, u1, .21, .24, gc, HZ);
+        _isoFaceQuad(ctx, 0, 0, HW, HD, HH, side, u0, u1, .46, .49, gc, HZ);
+        _isoFaceQuad(ctx, 0, 0, HW, HD, HH, side, u0, u0 + .025, .21, .49, gc, HZ);
+        _isoFaceQuad(ctx, 0, 0, HW, HD, HH, side, u1 - .025, u1, .21, .49, gc, HZ);
+      };
+      gl(.24, .47); gl(.53, .76);
+      _isoFaceQuad(ctx, 0, 0, HW, HD, HH, side, .47, .53, .3, .34, gc, HZ);
+    }
+    const mouthCol = _shade(skinLo, -.14);
+    if (expr === 'bright') {
+      _isoFaceQuad(ctx, 0, 0, HW, HD, HH, side, .42, .6, .57, .62, mouthCol, HZ);
+      _isoFaceQuad(ctx, 0, 0, HW, HD, HH, side, .37, .42, .54, .58, mouthCol, HZ);
+      _isoFaceQuad(ctx, 0, 0, HW, HD, HH, side, .6, .65, .54, .58, mouthCol, HZ);
+    } else if (expr === 'calm') {
+      _isoFaceQuad(ctx, 0, 0, HW, HD, HH, side, .45, .55, .58, .61, mouthCol, HZ);
+    } else if (expr === 'sharp') {
+      _isoFaceQuad(ctx, 0, 0, HW, HD, HH, side, .43, .58, .58, .61, mouthCol, HZ);
+    } else {
+      _isoFaceQuad(ctx, 0, 0, HW, HD, HH, side, .42, .59, .57, .61, mouthCol, HZ);
+    }
+    if (mark === 'freckles') {
+      const mk = _shade(skinLo, -.2);
+      _isoFaceQuad(ctx, 0, 0, HW, HD, HH, side, .33, .37, .45, .49, mk, HZ);
+      _isoFaceQuad(ctx, 0, 0, HW, HD, HH, side, .42, .46, .49, .53, mk, HZ);
+      _isoFaceQuad(ctx, 0, 0, HW, HD, HH, side, .62, .66, .46, .5, mk, HZ);
+    } else if (mark === 'starmark') {
+      const ac = look.accent || '#e9c76b';
+      _isoFaceQuad(ctx, 0, 0, HW, HD, HH, side, .61, .65, .45, .57, ac, HZ);
+      _isoFaceQuad(ctx, 0, 0, HW, HD, HH, side, .57, .69, .49, .53, ac, HZ);
+    } else if (mark === 'mole') {
+      _isoFaceQuad(ctx, 0, 0, HW, HD, HH, side, .61, .65, .49, .53, '#5a403b', HZ);
+    }
+    if (look.beard) {
+      _isoFaceQuad(ctx, 0, 0, HW, HD, HH, side, .28, .72, .58, .95, look.beard, HZ);
+    }
+  }
+
+  // 头发与帽子
+  const hat = look.hatWitch || look.strawHat || look.cap || look.hood;
+  if (!hat) {
+    _isoBoxBase(ctx, 0, 0, 17.0, 15.4, 4.8, look.hair, 33.6);
+    if (look.hairHi) _isoBoxBase(ctx, -1.0, 0, 4.8, 4.8, 1.2, look.hairHi, 38.2);
+    if (look.hairStyle === 'bun') _isoBoxBase(ctx, -1.2, 0, 6.2, 6.2, 5.6, look.hair, 38.1);
+    if (look.hairStyle === 'twinbun') {
+      _isoBoxBase(ctx, -6.0, 0, 5.4, 5.4, 5.4, look.hair, 38.0);
+      _isoBoxBase(ctx, 6.0, 0, 5.4, 5.4, 5.4, look.hair, 38.0);
+    }
+    if (look.hairStyle === 'spiky') {
+      _isoBoxBase(ctx, -4.8, 0, 5.2, 5.2, 4.6, look.hair, 38.2);
+      _isoBoxBase(ctx, 4.8, 0, 5.2, 5.2, 4.6, look.hair, 38.0);
+    }
+    if (look.hairStyle === 'pony') _isoBoxBase(ctx, -9.0, 0, 4.6, 4.8, 13.5, look.hair, 15.2);
+  } else if (look.hood) {
+    _isoBoxBase(ctx, 0, 0, 18.4, 16.8, 4.8, look.hood, 34.0);
+  } else if (look.strawHat) {
+    _isoBoxBase(ctx, 0, 0, 25.0, 21.0, 3.6, look.hat || '#d9c17a', 35.8);
+    _isoBoxBase(ctx, 0, 0, 12.5, 10.5, 5.4, look.hat || '#d9c17a', 39.1);
+    _isoBoxBase(ctx, 0, 0, 13.4, 11.4, 1.6, trim, 38.5);
+  } else if (look.cap) {
+    _isoBoxBase(ctx, 0, 0, 17.4, 15.6, 4.2, look.cap, 35.2);
+    _isoBoxBase(ctx, 0, 0, 18.6, 8.0, 2.2, look.cap, 34.8);
+  } else if (look.hatWitch) {
+    _isoBoxBase(ctx, 0, 0, 20.6, 18.2, 4.6, look.hat, 35.8);
+    _isoBoxBase(ctx, 0, 0, 15.0, 12.6, 5.6, look.hat, 40.0);
+    _isoBoxBase(ctx, 0, 0, 8.6, 6.5, 5.6, look.hat, 45.2);
+  }
+  if (look.ears) {
+    _isoBoxBase(ctx, -5.6, 0, 5.0, 5.2, 6.2, look.hair, 36.0);
+    _isoBoxBase(ctx, 5.6, 0, 5.0, 5.2, 6.2, look.hair, 36.0);
+    _isoBoxBase(ctx, -5.6, 0, 2.6, 3.0, 2.6, look.accent || '#f4ccb0', 40.5);
+    _isoBoxBase(ctx, 5.6, 0, 2.6, 3.0, 2.6, look.accent || '#f4ccb0', 40.5);
+  }
+  if (look.starPin) {
+    const ac = look.accent || '#efcf86';
+    _px(ctx, 5.2, -42.2, 1.4, 3.8, ac); _px(ctx, 3.9, -41.0, 4.0, 1.4, ac);
+    _px(ctx, 5.5, -41.0, 1.1, 1.1, '#fff5ca');
+  }
+  ctx.restore();
+  ctx.restore();
+}
+
 /* ============================================================
  * 场景对象收集与绘制
  * ============================================================ */
@@ -1200,8 +1436,9 @@ function _isoGather(sc, time, opts) {
   if (opts.mode === 'world' && opts.state) {
     const st = opts.state, p = world.player;
     for (const n of (def.npcs || [])) {
-      const x = n.tx * 32 + 16, y = n.ty * 32 + 24;
-      list.push({ type: 'npc', n, x, y, sort: x + y });
+      const live = typeof npcWalkInfo === 'function' ? npcWalkInfo(n) : null;
+      const x = live ? live.x : n.tx * 32 + 16, y = live ? live.y : n.ty * 32 + 24;
+      list.push({ type: 'npc', n, live, x, y, sort: x + y });
     }
     for (const c of (def.chests || [])) {
       const x = c.tx * 32 + 16, y = c.ty * 32 + 24;
@@ -1284,13 +1521,14 @@ function _isoDrawItem(ctx, it, sc, time, camX, camY, opts) {
   } else if (it.type === 'npc') {
     const p = _isoProject(it.x, it.y, 0, camX, camY);
     if (_isoCull(p)) return;
-    const frame = Math.sin(time * 1.3 + p.x * .03) > .955 ? 1 : 0;
-    _isoCharacter(ctx, p.x, p.y, 'npc_' + it.n.id, it.n.facing || 'down', frame, time, 1);
+    const live = it.live;
+    const frame = live && live.moving ? (Math.floor(live.walkTime * 8) % 2 === 0 ? 1 : 2) : 0;
+    const facing = live ? live.facing : (it.n.facing || 'down');
+    _isoCharacter(ctx, p.x, p.y, 'npc_' + it.n.id, facing, frame, time, 1);
   } else if (it.type === 'hero') {
     const p = _isoProject(it.x, it.y, 0, camX, camY);
     if (_isoCull(p)) return;
-    const frame = Math.sin(time * 1.5 + 1) > .94 ? 1 : 0;
-    _isoCharacter(ctx, p.x, p.y, 'you', it.facing || 'down', frame, time, 1);
+    _isoCharacter(ctx, p.x, p.y, 'you', it.facing || 'down', 0, time, 1);
     const xx = p.x + 9, yy = p.y - 23;
     _isoSparkle(ctx, xx, yy, '#ffe6a1', time * 2.1);
   } else if (it.type === 'chest') {
@@ -1420,7 +1658,9 @@ function _isoLights(ctx, sc, camX, camY, time, opts) {
   for (const n of (def.npcs || [])) {
     const look = ART_DEFS['npc_' + n.id];
     if (look && look.weapon === 'lantern') {
-      add(n.tx * 32 + 16, n.ty * 32 + 24, 10, 26, '255,206,120', .18, n.tx);
+      const live = opts.mode === 'world' && typeof npcWalkInfo === 'function' ? npcWalkInfo(n) : null;
+      const lx = live ? live.x : n.tx * 32 + 16, ly = live ? live.y : n.ty * 32 + 24;
+      add(lx, ly, 8, 26, '255,206,120', .18, lx);
     }
   }
   // 主角的笔灯
