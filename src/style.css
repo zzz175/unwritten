@@ -145,6 +145,9 @@ kbd { display: inline-flex; align-items: center; justify-content: center; font-f
 .level-pill { height: 40px; padding: 0 12px; display: flex; align-items: center; gap: 4px; background: rgba(10, 17, 33, .86); border: 2px solid rgba(121, 145, 181, .38); color: #d7d6cc; font-size: 12px; }
 .level-pill small { color: #9fb2cf; letter-spacing: 1px; }
 .level-pill b { font-family: var(--font-en); font-size: 18px; color: #f2d18e; }
+.rep-pill b { color: #8fd3c0; }
+.rep-pill.neg { border-color: rgba(205, 124, 112, .52); }
+.rep-pill.neg b { color: #efaa94; }
 .hud-buttons { display: flex; gap: 8px; }
 .hbtn { height: 40px; padding: 0 15px; display: flex; align-items: center; gap: 7px; background: rgba(13, 23, 42, .93); border: 2px solid rgba(222, 189, 126, .46); color: #eee0c3; font-size: 14px; font-weight: 700; letter-spacing: 1px; box-shadow: 0 4px 0 #070c18; transition: transform .12s, border-color .12s, background .12s; }
 .hbtn > span { color: #e8bf76; font-size: 14px; }
@@ -478,6 +481,83 @@ kbd { display: inline-flex; align-items: center; justify-content: center; font-f
 .guide-actions .btn { height: 38px; min-height: 38px; font-size: 12px; padding: 0 8px; }
 .guide-actions .btn-danger-soft { grid-column: span 2; }
 
+/* ---------------- 墨契司 ---------------- */
+.contract-tab { display: flex; flex-direction: column; gap: 9px; flex: 1; min-height: 0; overflow: hidden; }
+.contract-top { display: flex; gap: 10px; flex: 0 0 auto; }
+.contract-rep-card { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 9px 13px; background: linear-gradient(135deg, rgba(40, 34, 54, .92), rgba(13, 23, 41, .9)); border: 1px solid rgba(208, 181, 127, .4); }
+.rep-seal { width: 50px; height: 54px; flex: 0 0 50px; display: flex; align-items: center; justify-content: center; color: #2d2232; font-family: var(--font-display); font-size: 29px; font-weight: 900; background: linear-gradient(160deg, #f2d28a, #bf8e59); border: 2px solid #fbebbc; box-shadow: 0 3px 0 rgba(4, 7, 17, .35), inset 0 0 0 2px rgba(85, 56, 43, .26); }
+.tier-warn .rep-seal { background: linear-gradient(160deg, #dbb58a, #9d765b); }
+.tier-bad .rep-seal { background: linear-gradient(160deg, #b67672, #6f3d4b); color: #f7d7c8; border-color: #d79a90; }
+.tier-gold .rep-seal { background: linear-gradient(160deg, #fff0ad, #dcae62); }
+.rep-info { flex: 1; min-width: 0; }
+.rep-label { font-family: var(--font-en); font-size: 9px; letter-spacing: 1.8px; color: #bda67f; }
+.rep-value { font-family: var(--font-en); font-size: 24px; line-height: 1.15; font-weight: 700; color: #f5d99e; }
+.tier-warn .rep-value { color: #e5bd90; }
+.tier-bad .rep-value { color: #f1b18d; }
+.rep-value span { font-family: var(--font-display); font-size: 17px; font-weight: 600; letter-spacing: 1px; color: #e6d4b1; margin-left: 5px; }
+.rep-effects { display: flex; flex-wrap: wrap; gap: 2px 11px; margin-top: 3px; font-size: 9px; color: #aeb6c1; line-height: 1.45; }
+.rep-effects span { white-space: nowrap; }
+.rep-repair-btn { flex: 0 0 auto; height: 33px; min-height: 33px; padding: 0 8px; font-size: 10px; }
+.contract-witness { flex: 0 0 250px; padding: 9px 12px; background: rgba(14, 22, 40, .7); border: 1px solid rgba(122, 140, 169, .26); display: flex; flex-direction: column; justify-content: center; gap: 2px; }
+.contract-witness small { font-size: 9px; letter-spacing: 1.4px; color: #d7b275; }
+.contract-witness p { margin: 0; font-family: var(--font-display); font-size: 13px; line-height: 1.55; letter-spacing: .4px; color: #dfd1b8; }
+.contract-witness em { font-style: normal; font-size: 9px; color: #8d98ab; }
+.contract-offers { flex: 0 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.offer-card { min-width: 0; padding: 10px 13px 10px; background: linear-gradient(180deg, rgba(23, 33, 55, .94), rgba(13, 22, 40, .92)); border: 1px solid rgba(198, 167, 114, .32); display: flex; flex-direction: column; min-height: 207px; }
+.offer-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; }
+.offer-cap { font-family: var(--font-display); font-size: 14px; letter-spacing: 1px; color: #dcb77d; }
+.offer-tier { font-size: 9px; padding: 2px 5px; border: 1px solid rgba(213, 178, 113, .35); color: #c8b78f; background: rgba(8, 13, 27, .55); white-space: nowrap; }
+.offer-card h4 { margin: 0 0 4px; font-size: 19px; font-family: var(--font-display); letter-spacing: .5px; color: #f2e3c4; line-height: 1.25; }
+.offer-card h4 b { font-family: var(--font-en); font-size: 25px; color: #f5ce83; margin: 0 1px; }
+.offer-card h4 small { display: inline; font-family: var(--font-body); font-weight: 400; font-size: 10px; color: #aeb3bf; letter-spacing: 0; margin-left: 3px; }
+.offer-card p { margin: 0 0 7px; font-size: 10.5px; line-height: 1.6; color: #b5b6bd; }
+.offer-tags { display: flex; gap: 5px; flex-wrap: wrap; margin-top: auto; margin-bottom: 7px; }
+.offer-tags span { font-size: 9px; padding: 2px 5px; border: 1px solid rgba(110, 184, 160, .4); color: #9bd9c7; background: rgba(33, 66, 67, .32); }
+.offer-tags span.bad { border-color: rgba(210, 125, 116, .42); color: #ecafa1; background: rgba(79, 42, 48, .34); }
+.offer-btn { width: 100%; height: 34px; min-height: 34px; font-size: 12px; padding: 0 8px; margin-top: auto; flex: 0 0 34px; }
+.hero-picks { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 7px; }
+.hero-pick { flex: 1 1 112px; min-width: 92px; display: flex; align-items: center; gap: 5px; text-align: left; padding: 4px 5px; background: rgba(8, 15, 29, .55); border: 1px solid rgba(124, 143, 170, .28); color: #d9ceb8; transition: .12s; }
+.hero-pick:hover:not(:disabled) { border-color: #d9b577; background: rgba(30, 43, 65, .85); }
+.hero-pick.picked { border-color: #edc986; background: linear-gradient(90deg, rgba(86, 66, 59, .8), rgba(21, 34, 55, .88)); box-shadow: inset 2px 0 0 #e9c17d; }
+.hero-pick:disabled { opacity: .5; }
+.hero-pick img { width: 30px; height: 35px; object-fit: cover; object-position: center 22%; border: 1px solid rgba(213, 183, 131, .34); flex: 0 0 30px; image-rendering: pixelated; }
+.hero-pick span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.hero-pick b { font-family: var(--font-display); font-size: 14px; line-height: 1.1; white-space: nowrap; }
+.hero-pick small { font-size: 8.5px; color: #a9b4c3; white-space: nowrap; }
+.offer-warning, .contract-empty { font-size: 9.5px; line-height: 1.55; color: #e6b297; background: rgba(86, 43, 45, .34); border-left: 2px solid rgba(228, 142, 118, .55); padding: 5px 7px; margin-bottom: 6px; }
+.contract-empty { color: #9ca5b5; background: rgba(8, 14, 28, .4); border-left-color: rgba(138, 152, 173, .4); }
+.active-contract { flex: 0 0 auto; padding: 11px 15px 11px; background: linear-gradient(180deg, rgba(26, 36, 58, .94), rgba(13, 22, 40, .94)); border: 1px solid rgba(198, 167, 114, .38); }
+.active-contract.is-due { border-color: rgba(240, 201, 129, .72); box-shadow: inset 0 0 0 1px rgba(240, 203, 136, .1); }
+.ac-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.ac-head h4 { margin: 1px 0 0; font-family: var(--font-display); font-size: 24px; letter-spacing: 1px; color: #f4e3c2; line-height: 1.2; }
+.ac-badge { font-size: 10px; padding: 3px 8px; border: 1px solid rgba(220, 187, 125, .5); background: rgba(85, 65, 48, .45); color: #f0d09a; white-space: nowrap; }
+.active-contract.is-due .ac-badge { background: #e5b873; color: #2d2232; border-color: #f9e2ac; }
+.ac-body { display: flex; gap: 11px; align-items: center; margin: 7px 0 8px; }
+.ac-portrait { width: 52px; height: 60px; object-fit: cover; object-position: center 22%; border: 1px solid rgba(223, 190, 133, .45); flex: 0 0 52px; }
+.ac-main { flex: 1; min-width: 0; }
+.ac-main p { margin: 0 0 5px; font-size: 12px; line-height: 1.6; color: #c6c0b3; }
+.ac-main p b { color: #f0d296; }
+.ac-main small { display: block; font-size: 10px; line-height: 1.5; color: #9da8b9; margin-top: 4px; }
+.contract-progress { position: relative; height: 17px; background: #080f21; border: 1px solid #46526a; overflow: hidden; }
+.contract-progress i { display: block; height: 100%; background: linear-gradient(90deg, #94744f, #e3bf7e); transition: width .25s; }
+.contract-progress span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: var(--font-en); font-size: 10px; font-weight: 700; color: #fff3d8; text-shadow: 0 1px 1px #1e0f1e; }
+.ac-actions { display: flex; gap: 8px; }
+.ac-btn { height: 35px; min-height: 35px; font-size: 12px; flex: 1; padding: 0 8px; }
+.ac-actions .btn-danger-soft { flex: 0 0 120px; }
+.contract-history { flex: 1; min-height: 0; padding: 8px 13px 7px; background: rgba(15, 25, 45, .6); border: 1px solid rgba(137, 153, 177, .22); display: flex; flex-direction: column; }
+.contract-history .section-cap { margin-bottom: 5px; }
+.contract-log-list { flex: 1; display: flex; flex-direction: column; gap: 4px; overflow: hidden; }
+.contract-log { display: flex; align-items: center; gap: 8px; padding: 4px 7px; background: rgba(8, 14, 29, .44); border-left: 2px solid rgba(129, 153, 185, .35); }
+.contract-log.ok { border-left-color: #77c5a8; } .contract-log.bad { border-left-color: #cf8078; } .contract-log.sign { border-left-color: #d5ad70; } .contract-log.fix { border-left-color: #9e8fd4; }
+.cl-icon { width: 19px; height: 19px; flex: 0 0 19px; display: inline-flex; align-items: center; justify-content: center; font-family: var(--font-en); font-size: 11px; border: 1px solid rgba(167, 182, 204, .3); color: #c4d3e1; }
+.contract-log.ok .cl-icon { color: #8ad7bc; border-color: rgba(120, 196, 166, .42); } .contract-log.bad .cl-icon { color: #f0a69a; border-color: rgba(208, 124, 114, .42); }
+.cl-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.cl-main b { font-size: 11px; font-weight: 600; color: #e7dac3; letter-spacing: .4px; }
+.cl-main small { font-size: 9px; color: #969fad; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.contract-log em { font-style: normal; font-size: 9px; color: #b9a681; white-space: nowrap; }
+.contract-log.bad em { color: #e6a39b; } .contract-log.ok em { color: #8ed4be; }
+.contract-readonly { flex: 0 0 auto; text-align: center; font-size: 10px; color: #909bb0; padding: 2px 0 0; }
+
 /* ---------------- 结局 ---------------- */
 #ending-layer { position: absolute; inset: 0; z-index: 70; }
 .ending-screen { position: absolute; inset: 0; }
@@ -655,6 +735,8 @@ kbd { display: inline-flex; align-items: center; justify-content: center; font-f
 .result-levelup { padding: 8px 12px; background: rgba(114, 86, 47, .35); border: 1px solid rgba(238, 194, 114, .55); color: #f6d596; font-size: 14px; margin-bottom: 11px; display: flex; flex-direction: column; gap: 3px; }
 .result-levelup small { font-size: 9px; color: #c7b797; font-weight: 400; }
 .result-note { font-size: 11px; color: #8f99a9; margin-bottom: 14px; }
+.result-contract { margin: -2px 0 12px; padding: 7px 10px; background: rgba(72, 55, 45, .4); border: 1px solid rgba(226, 187, 121, .4); color: #ebd09d; font-size: 11px; line-height: 1.55; text-align: left; }
+.result-contract span { color: #e5b872; margin-right: 5px; font-size: 10px; }
 .result-btn { min-width: 220px; height: 46px; min-height: 46px; font-size: 16px; }
 .battle-result.defeat { border-color: rgba(177, 139, 149, .6); }
 .defeat .result-mark { color: #c8a9ad; }

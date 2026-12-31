@@ -21,7 +21,7 @@ let savedState = null;
 let meta = { sound: true, endings: [] };
 let mode = 'title';
 let sceneTime = 0, lastFrameTime = 0;
-let menuCtx = { tab: 'roster', selected: 'you', fromTitle: true };
+let menuCtx = { tab: 'roster', selected: 'you', contractHero: null, fromTitle: true };
 let gacha = { results: null, busy: false, sub: null, pulledCount: 0, session: 0 };
 let pendingConfirm = null;
 let endingKey = null;
@@ -41,6 +41,7 @@ function newState() {
     version: 2, chapter: 1, stage: 'c1_find_azhu', pos: null, facing: 'right', level: 1, exp: 0, crystals: 0,
     inventory: { herb: 2 }, roster: { you: { owned: true, res: 0 } }, party: ['you'],
     gacha: { total: 0, pitySSR: 0, pitySR: 0, history: [] },
+    contract: { reputation: 0, active: null, history: [] },
     flags: {}, defeated: {}, chests: {}, memories: {}, stats: { battles: 0, wins: 0 }, createdAt: Date.now()
   };
 }
@@ -56,6 +57,10 @@ function normalizeState(s) {
   out.party = Array.from(new Set(out.party)).slice(0, 4);
   if (!out.party.includes('you') && out.party.length === 0) out.party = ['you'];
   out.gacha = Object.assign({ total: 0, pitySSR: 0, pitySR: 0, history: [] }, s && s.gacha || {});
+  out.contract = Object.assign({ reputation: 0, active: null, history: [] }, s && s.contract || {});
+  out.contract.reputation = clamp(parseInt(out.contract.reputation) || 0, -5, 12);
+  if (!out.contract.active || !out.contract.active.type) out.contract.active = null;
+  if (!Array.isArray(out.contract.history)) out.contract.history = [];
   out.flags = Object.assign({}, s && s.flags || {});
   out.defeated = Object.assign({}, s && s.defeated || {});
   out.chests = Object.assign({}, s && s.chests || {});
@@ -162,6 +167,7 @@ function renderHud() {
   if (!state) return;
   const ch = CHAPTERS[state.chapter], st = STAGES[state.stage];
   const def = MAP_DEFS[state.chapter];
+  const rep = state.contract ? (state.contract.reputation || 0) : 0;
   const partyHtml = state.party.map(id => {
     const h = HEROES[id];
     return `<div class="party-chip" title="${esc(h.name)} · ${esc(h.title)}"><img src="${portraitUrl(h.art)}" alt=""><span>${esc(h.name)}</span></div>`;
@@ -182,6 +188,7 @@ function renderHud() {
       <div class="resource-row">
         <div class="currency-pill" title="墨晶 · 用于唤墨"><span class="crystal-icon">◆</span><b>${state.crystals}</b><small>墨晶</small></div>
         <div class="level-pill" title="旅团等级"><small>旅团</small> Lv.<b>${state.level}</b></div>
+        <div class="level-pill rep-pill ${rep < 0 ? 'neg' : ''}" title="墨契司 · 公开信誉"><small>信誉</small> <b>${rep > 0 ? '+' : ''}${rep}</b></div>
       </div>
       <div class="hud-buttons">
         <button class="hbtn hbtn-gacha ${state.stage === 'c1_first_pull' ? 'pulse-attention' : ''}" data-action="open-gacha"><span>✦</span> 唤墨</button>
@@ -1476,7 +1483,140 @@ function renderGachaSub() {
 }
 
 /* ============================================================
- * 行旅手册（队伍 / 行囊 / 指引）
+ * 墨契司：可履约、可背叛的契约系统
+ * ============================================================ */
+const CONTRACT_REP_MIN = -5, CONTRACT_REP_MAX = 12;
+const CONTRACT_BETRAY_LOSS = 3, CONTRACT_HONOR_GAIN = 2;
+const CONTRACT_REPAIR_COST = 100, CONTRACT_COMPANION_NEED = 3, CONTRACT_COMPANION_REWARD = 120;
+function newContractState() { return { reputation: 0, active: null, history: [] }; }
+function contractLoanOffer(rep) {
+  if (rep >= 4) return { tier: '甲等', principal: 600, repay: 720, need: 4 };
+  if (rep >= 0) return { tier: '普通', principal: 400, repay: 500, need: 4 };
+  if (rep >= -2) return { tier: '紧缩', principal: 250, repay: 350, need: 4 };
+  return null;
+}
+function contractTier(rep) {
+  if (rep >= 8) return { name: '金墨名士', cls: 'gold', text: '墨迹鎏金，墨契司最信任的旅人。' };
+  if (rep >= 4) return { name: '守信之人', cls: 'good', text: '墨迹清亮，更好的契约正为你敞开。' };
+  if (rep >= 0) return { name: '无名过客', cls: 'neutral', text: '信用尚可，先从一份小契开始。' };
+  if (rep >= -2) return { name: '墨痕可疑', cls: 'warn', text: '回声们暂时不愿借出共鸣。' };
+  return { name: '毁约者', cls: 'bad', text: '墨契司已暂停向你放贷。' };
+}
+function contractRewardBonus(rep) { return Math.min(10, Math.max(0, rep)) * 3; }
+function contractRewardMult(rep) { return 1 + contractRewardBonus(rep) / 100; }
+function eligibleCompanionHeroes(s) {
+  if (!s || !Array.isArray(s.party) || !s.roster) return [];
+  return s.party.filter(id => id !== 'you' && s.roster[id] && s.roster[id].owned && (s.roster[id].res || 0) < 5);
+}
+function pushContractHistory(entry) {
+  const c = state.contract;
+  c.history.unshift(Object.assign({ chapter: state.chapter, at: Date.now() }, entry));
+  if (c.history.length > 30) c.history.length = 30;
+}
+function signLoanContract() {
+  if (!state || menuCtx.fromTitle) return;
+  const c = state.contract || (state.contract = newContractState());
+  if (c.active) { toast('墨契司一次只认一份契约。请先完成或毁约当前契约。', 'warn', '契'); Sound.sfx('cancel'); return; }
+  const offer = contractLoanOffer(c.reputation || 0);
+  if (!offer) { toast('信誉低于 −2，墨契司已暂停向你放贷。先修补墨痕吧。', 'warn', '契'); Sound.sfx('cancel'); return; }
+  c.active = { type: 'loan', title: '周转契 · 灯下借据', tier: offer.tier, principal: offer.principal, repay: offer.repay, need: offer.need, progress: 0, signedChapter: state.chapter };
+  state.crystals += offer.principal;
+  pushContractHistory({ result: '签约', type: 'loan', title: '周转契 · 灯下借据', detail: `借入 ${offer.principal} 墨晶 · ${offer.need} 场胜利内归还 ${offer.repay} 墨晶`, rep: 0 });
+  saveState(); updateHud(); renderMenu();
+  Sound.sfx('coin');
+  toast(`签下周转契：借入 ${offer.principal} 墨晶，约定 ${offer.need} 场胜利内归还 ${offer.repay} 墨晶。`, 'reward', '契');
+}
+function signCompanionContract() {
+  if (!state || menuCtx.fromTitle) return;
+  const c = state.contract || (state.contract = newContractState());
+  if (c.active) { toast('墨契司一次只认一份契约。请先完成或毁约当前契约。', 'warn', '契'); Sound.sfx('cancel'); return; }
+  const eligible = eligibleCompanionHeroes(state);
+  if ((c.reputation || 0) < 0) { toast('信誉不足：回声们不愿把共鸣借给毁约者。', 'warn', '契'); Sound.sfx('cancel'); return; }
+  if (!menuCtx.contractHero || !eligible.includes(menuCtx.contractHero)) menuCtx.contractHero = eligible[0] || null;
+  const id = menuCtx.contractHero;
+  if (!id) { toast('队伍中没有可签同行契的回声：需要已拥有、未满共鸣且当前出战。', 'warn', '契'); Sound.sfx('cancel'); return; }
+  const rec = state.roster[id];
+  rec.res = Math.min(5, (rec.res || 0) + 1);
+  c.active = { type: 'companion', heroId: id, title: '同行契 · 借来的回声', need: CONTRACT_COMPANION_NEED, progress: 0, rewardCrystals: CONTRACT_COMPANION_REWARD, signedChapter: state.chapter };
+  pushContractHistory({ result: '签约', type: 'companion', title: `同行契 · ${HEROES[id].name}`, detail: `${HEROES[id].name} 共鸣 +1 · 约定同行赢下 ${CONTRACT_COMPANION_NEED} 场战斗`, rep: 0 });
+  saveState(); updateHud(); renderMenu();
+  Sound.sfx('magic');
+  toast(`${HEROES[id].name} 的共鸣 +1；同行契生效：带 TA 赢下 ${CONTRACT_COMPANION_NEED} 场战斗（TA 须存活）。`, 'reward', '✦');
+}
+function honorContract() {
+  if (!state || !state.contract || !state.contract.active) return;
+  const c = state.contract, a = c.active, repBefore = c.reputation || 0;
+  if (a.type === 'loan') {
+    if (state.crystals < a.repay) { toast(`墨晶不足：还需要 ${a.repay - state.crystals} 枚才能履约。`, 'warn', '◆'); Sound.sfx('cancel'); return; }
+    state.crystals -= a.repay;
+    c.reputation = clamp(repBefore + CONTRACT_HONOR_GAIN, CONTRACT_REP_MIN, CONTRACT_REP_MAX);
+    pushContractHistory({ result: '履约', type: 'loan', title: a.title, detail: `归还 ${a.repay} 墨晶 · 信誉 +${CONTRACT_HONOR_GAIN}`, rep: CONTRACT_HONOR_GAIN });
+    c.active = null; saveState(); updateHud(); renderMenu();
+    Sound.sfx('levelup');
+    toast(`履约完成：归还 ${a.repay} 墨晶，信誉 +${CONTRACT_HONOR_GAIN}。`, 'reward', '✦');
+  } else if (a.type === 'companion') {
+    if ((a.progress || 0) < a.need) { toast(`同行契尚未完成：还需 ${a.need - (a.progress || 0)} 场同行胜利。`, 'warn', '✦'); Sound.sfx('cancel'); return; }
+    const payout = Math.round(a.rewardCrystals * contractRewardMult(repBefore));
+    state.crystals += payout;
+    c.reputation = clamp(repBefore + CONTRACT_HONOR_GAIN, CONTRACT_REP_MIN, CONTRACT_REP_MAX);
+    const name = HEROES[a.heroId] ? HEROES[a.heroId].name : '回声';
+    pushContractHistory({ result: '履约', type: 'companion', title: `同行契 · ${name}`, detail: `同行 ${a.need} 场胜利 · 守约回礼 ${payout} 墨晶 · 信誉 +${CONTRACT_HONOR_GAIN}`, rep: CONTRACT_HONOR_GAIN });
+    c.active = null; saveState(); updateHud(); renderMenu();
+    Sound.sfx('levelup');
+    toast(`同行契履约：墨晶 +${payout}，信誉 +${CONTRACT_HONOR_GAIN}。`, 'reward', '✦');
+  }
+}
+function betrayContract() {
+  if (!state || !state.contract || !state.contract.active) return;
+  const c = state.contract, a = c.active, repBefore = c.reputation || 0;
+  c.reputation = clamp(repBefore - CONTRACT_BETRAY_LOSS, CONTRACT_REP_MIN, CONTRACT_REP_MAX);
+  if (a.type === 'loan') {
+    pushContractHistory({ result: '毁约', type: 'loan', title: a.title, detail: `留下借来的 ${a.principal} 墨晶，未归还 ${a.repay} · 信誉 −${CONTRACT_BETRAY_LOSS}`, rep: -CONTRACT_BETRAY_LOSS });
+    toast(`毁约成立：借来的 ${a.principal} 墨晶不用还了，信誉 −${CONTRACT_BETRAY_LOSS}。`, 'warn', '契');
+  } else if (a.type === 'companion') {
+    const name = HEROES[a.heroId] ? HEROES[a.heroId].name : '回声';
+    pushContractHistory({ result: '毁约', type: 'companion', title: `同行契 · ${name}`, detail: `保留 ${name} 的共鸣 +1，未完成同行之约 · 信誉 −${CONTRACT_BETRAY_LOSS}`, rep: -CONTRACT_BETRAY_LOSS });
+    toast(`毁约成立：你留下了 ${name} 的共鸣，信誉 −${CONTRACT_BETRAY_LOSS}。`, 'warn', '契');
+  }
+  c.active = null; saveState(); updateHud(); renderMenu();
+  Sound.sfx('defeatHit');
+}
+function repairContractReputation() {
+  if (!state || menuCtx.fromTitle || !state.contract) return;
+  const c = state.contract;
+  if ((c.reputation || 0) >= 0) return;
+  if (state.crystals < CONTRACT_REPAIR_COST) { toast(`墨晶不足：修补墨痕需要 ${CONTRACT_REPAIR_COST} 墨晶。`, 'warn', '◆'); Sound.sfx('cancel'); return; }
+  state.crystals -= CONTRACT_REPAIR_COST;
+  c.reputation = Math.min(0, (c.reputation || 0) + 1);
+  pushContractHistory({ result: '修补', type: 'repair', title: '修补墨痕', detail: `向墨契司缴纳 ${CONTRACT_REPAIR_COST} 墨晶 · 信誉 +1`, rep: 1 });
+  saveState(); updateHud(); renderMenu();
+  Sound.sfx('confirm');
+  toast('已修补一丝墨痕：信誉 +1。', 'info', '✦');
+}
+function advanceContractOnVictory(B) {
+  if (!state || !state.contract || !state.contract.active) return '';
+  const a = state.contract.active;
+  if (a.type === 'loan') {
+    a.progress = Math.min(a.need, (a.progress || 0) + 1);
+    return a.progress >= a.need
+      ? `墨契到期：${a.title} 已达成，可在行旅手册「墨契」中履约或毁约。`
+      : `墨契进度：${a.title} ${a.progress} / ${a.need} 场胜利。`;
+  }
+  if (a.type === 'companion') {
+    const name = HEROES[a.heroId] ? HEROES[a.heroId].name : '回声';
+    const actor = B && B.allies ? B.allies.find(x => x.heroId === a.heroId) : null;
+    if (!actor) return `墨契记录：${name} 不在本次出战队伍中，同行契进度保持 ${a.progress || 0} / ${a.need}。`;
+    if (!actor.alive) return `墨契记录：${name} 在本场倒下，同行契进度保持 ${a.progress || 0} / ${a.need}。`;
+    a.progress = Math.min(a.need, (a.progress || 0) + 1);
+    return a.progress >= a.need
+      ? `墨契到期：同行契「${name}」已完成 ${a.progress} / ${a.need}，可去「墨契」履约或毁约。`
+      : `墨契进度：与 ${name} 同行 ${a.progress} / ${a.need} 场胜利。`;
+  }
+  return '';
+}
+
+/* ============================================================
+ * 行旅手册（队伍 / 行囊 / 墨契 / 指引）
  * ============================================================ */
 function openMenu(tab = 'roster', fromTitle) {
   if (fromTitle === undefined) fromTitle = !state;
@@ -1486,6 +1626,8 @@ function openMenu(tab = 'roster', fromTitle) {
   menuCtx.fromTitle = !!fromTitle;
   menuCtx.tab = tab || 'roster';
   if (!menuCtx.selected || !HEROES[menuCtx.selected]) menuCtx.selected = (s.party && s.party[0]) || 'you';
+  const contractEligible = eligibleCompanionHeroes(s);
+  if (!menuCtx.contractHero || !contractEligible.includes(menuCtx.contractHero)) menuCtx.contractHero = contractEligible[0] || null;
   setMode('menu');
   Sound.sfx('open');
   renderMenu();
@@ -1501,6 +1643,11 @@ function toggleMenuParty(id) {
   const i = state.party.indexOf(id);
   if (i >= 0) {
     if (state.party.length <= 1) { toast('行旅团里至少要留下一名回声。', 'warn'); Sound.sfx('cancel'); return; }
+    const activeContract = state.contract && state.contract.active;
+    if (activeContract && activeContract.type === 'companion' && activeContract.heroId === id) {
+      toast(`同行契尚未结束：${HEROES[id].name} 需继续同行。若要换人，请先在「墨契」中毁约。`, 'warn', '契');
+      Sound.sfx('cancel'); return;
+    }
     state.party.splice(i, 1); Sound.sfx('confirm');
   } else {
     if (state.party.length >= 4) { toast('行旅团最多 4 人。先把一位伙伴移出队伍，再编入新伙伴。', 'warn'); Sound.sfx('cancel'); return; }
@@ -1519,12 +1666,13 @@ function toggleSound() {
 function renderMenu() {
   const s = viewState(), editable = !menuCtx.fromTitle && !!state;
   const tab = menuCtx.tab || 'roster';
-  const tabs = [['roster', '回声 / 旅团', '♟'], ['bag', '行囊 / 档案', '▣'], ['guide', '指引 / 设置', '☰']];
+  const tabs = [['roster', '回声 / 旅团', '♟'], ['contracts', '墨契 / 信誉', '✍'], ['bag', '行囊 / 档案', '▣'], ['guide', '指引 / 设置', '☰']];
   let body = '';
   if (tab === 'roster') body = renderRosterTab(s, editable);
+  else if (tab === 'contracts') body = renderContractTab(s, editable);
   else if (tab === 'bag') body = renderBagTab(s, editable);
   else body = renderGuideTab(s, editable);
-  const heading = { roster: ['THE ECHOES', '回声与行旅团', '选择与你同行的名字，组成最多四人的行旅团。'], bag: ['JOURNEY LOG', '行囊与旅途档案', '书签、回声与一路拾起的微光。'], guide: ['TRAVELER’S NOTES', '旅人指引', '愿这些小提示，陪你走到最后一页。'] }[tab];
+  const heading = { roster: ['THE ECHOES', '回声与行旅团', '选择与你同行的名字，组成最多四人的行旅团。'], contracts: ['THE INK COVENANT', '墨契与信誉', '墨契写成，便算数——除非你愿意付出毁约的代价。'], bag: ['JOURNEY LOG', '行囊与旅途档案', '书签、回声与一路拾起的微光。'], guide: ['TRAVELER’S NOTES', '旅人指引', '愿这些小提示，陪你走到最后一页。'] }[tab] || ['THE INK COVENANT', '墨契与信誉', '签下契约，然后决定要不要守住它。'];
   els.modalLayer.innerHTML = `<div class="modal-screen menu-screen">
     <div class="modal-scrim"></div>
     <div class="menu-window pixel-panel">
@@ -1602,6 +1750,99 @@ function renderRosterTab(s, editable) {
   </div>`;
 }
 function filledStars(r) { return '★'.repeat(r); }
+function _contractLogHtml(c, limit = 3) {
+  const hist = (c.history || []).slice(0, limit);
+  if (!hist.length) return `<div class="contract-empty">尚无墨契记录。签下第一份契，墨契司才会记住你的名字。</div>`;
+  return hist.map(x => {
+    const cls = x.result === '履约' ? 'ok' : x.result === '毁约' ? 'bad' : x.result === '签约' ? 'sign' : 'fix';
+    const icon = x.result === '履约' ? '✓' : x.result === '毁约' ? '✕' : x.result === '签约' ? '＋' : '✦';
+    const repText = x.rep ? `${x.rep > 0 ? '+' : ''}${x.rep} 信誉` : '已记录';
+    return `<div class="contract-log ${cls}"><span class="cl-icon">${icon}</span><div class="cl-main"><b>${esc(x.result)} · ${esc(x.title)}</b><small>${esc(x.detail)}</small></div><em>${repText}</em></div>`;
+  }).join('');
+}
+function renderContractTab(s, editable) {
+  const c = s.contract || newContractState(), rep = c.reputation || 0, tier = contractTier(rep);
+  const offer = contractLoanOffer(rep), eligible = eligibleCompanionHeroes(s);
+  if (!eligible.includes(menuCtx.contractHero)) menuCtx.contractHero = eligible[0] || null;
+  const chosen = menuCtx.contractHero;
+  const top = `<div class="contract-top">
+      <div class="contract-rep-card tier-${tier.cls}">
+        <div class="rep-seal">契</div>
+        <div class="rep-info">
+          <div class="rep-label">墨契司 · 公开信誉</div>
+          <div class="rep-value">${rep > 0 ? '+' : ''}${rep} <span>${tier.name}</span></div>
+          <div class="rep-effects">
+            <span>周转契：${offer ? `${offer.tier}等 · 借 ${offer.principal} / 还 ${offer.repay}` : '暂停放贷'}</span>
+            <span>同行契：${rep >= 0 ? '可签' : '暂不可签'}</span>
+            <span>守约回礼：+${contractRewardBonus(rep)}%</span>
+          </div>
+        </div>
+        ${editable && rep < 0 ? `<button class="btn btn-ghost rep-repair-btn" data-action="contract-repair-rep" ${s.crystals < CONTRACT_REPAIR_COST ? 'disabled' : ''}>修补墨痕 · ${CONTRACT_REPAIR_COST}◆</button>` : ''}
+      </div>
+      <div class="contract-witness"><small>公证人 · 露柯</small><p>“墨契写成，便算数。<br>除非你愿意付出毁约的代价。”</p><em>${tier.text}</em></div>
+    </div>`;
+  let middle = '';
+  if (c.active) {
+    const a = c.active, due = (a.progress || 0) >= a.need, pct = clamp(Math.round((a.progress || 0) / a.need * 100), 0, 100);
+    let title, desc, hint, honorLabel, canHonor, portrait = '';
+    if (a.type === 'loan') {
+      canHonor = s.crystals >= a.repay;
+      honorLabel = `${due ? '履约' : '提前履约'} · 归还 ${a.repay}`;
+      title = a.title;
+      desc = `向墨契司借入 <b>${a.principal} 墨晶</b>，约定赢下 ${a.need} 场战斗前归还 <b>${a.repay} 墨晶</b>。当前持有 ${s.crystals} 墨晶。`;
+      hint = due
+        ? (canHonor ? '契约已到期：可以履约，也可以吞下借款毁约。' : `契约已到期，但还差 ${a.repay - s.crystals} 墨晶；可继续战斗、开宝箱或唤墨余韵，也可以毁约。`)
+        : `已赢下 ${a.progress || 0} / ${a.need} 场。每场战斗胜利都会推进契约；可提前还清。`;
+    } else {
+      const hero = HEROES[a.heroId] || { name: '回声', art: 'you' };
+      canHonor = due;
+      honorLabel = due ? '履约 · 领取守约回礼' : `还需 ${a.need - (a.progress || 0)} 场同行胜利`;
+      title = `同行契 · ${hero.name}`;
+      desc = `借得 <b>${hero.name} 的共鸣 +1</b>。约定带着 TA 赢下 ${a.need} 场战斗（TA 须存活）；完成前不能将 TA 移出行旅团。`;
+      hint = due
+        ? `同行之约已完成：守约回礼约 ${Math.round(a.rewardCrystals * contractRewardMult(rep))} 墨晶，信誉 +${CONTRACT_HONOR_GAIN}；也可以毁约。`
+        : '想换下 TA 只能先毁约：保留这份共鸣，但信誉 −3，契约墨痕会留下来。';
+      portrait = `<img class="ac-portrait" src="${portraitUrl(hero.art)}" alt="">`;
+    }
+    middle = `<div class="active-contract ${due ? 'is-due' : ''}">
+      <div class="ac-head"><div><div class="offer-cap">生效中的墨契</div><h4>${esc(title)}</h4></div><span class="ac-badge">${due ? '可履约' : '进行中'}</span></div>
+      <div class="ac-body">${portrait}<div class="ac-main"><p>${desc}</p><div class="contract-progress"><i style="width:${pct}%"></i><span>${a.progress || 0} / ${a.need} 场胜利</span></div><small>${hint}</small></div></div>
+      ${editable ? `<div class="ac-actions"><button class="btn btn-gold ac-btn" data-action="contract-honor" ${canHonor ? '' : 'disabled'}>${esc(honorLabel)}</button><button class="btn btn-danger-soft ac-btn" data-action="contract-betray">毁约</button></div>` : `<div class="detail-note">进入书旅后，可在游戏中履约或毁约。</div>`}
+    </div>`;
+  } else {
+    const loanHtml = offer
+      ? `<h4>借 <b>${offer.principal}</b> 墨晶 <small>· ${offer.need} 场胜利内归还 ${offer.repay}</small></h4><p>墨契司先借你一笔周转墨晶。可提前归还；也可以吞下借款毁约，但信誉会 −${CONTRACT_BETRAY_LOSS}。</p>`
+      : `<h4>墨契司已暂停放贷</h4><p>信誉低于 −2 时无法签周转契。先修补墨痕，把信誉恢复到 −2 以上再来。</p>`;
+    const picks = eligible.length
+      ? `<div class="hero-picks">${eligible.map(id => { const h = HEROES[id], res = s.roster[id].res || 0; return `<button class="hero-pick ${chosen === id ? 'picked' : ''}" data-action="contract-pick-hero" data-id="${id}" ${(!editable || rep < 0) ? 'disabled' : ''}><img src="${portraitUrl(h.art)}" alt=""><span><b>${esc(h.name)}</b><small>共鸣 ${res} → ${res + 1}</small></span></button>`; }).join('')}</div>`
+      : `<div class="contract-empty">没有可选的同行回声：需要一位已拥有、共鸣未满且当前出战的回声。</div>`;
+    middle = `<div class="contract-offers">
+      <div class="offer-card">
+        <div class="offer-head"><span class="offer-cap">周转契 · 灯下借据</span><span class="offer-tier">${offer ? `${offer.tier}等约` : '暂停放贷'}</span></div>
+        ${loanHtml}
+        <div class="offer-tags"><span>守约 信誉 +${CONTRACT_HONOR_GAIN}</span><span class="bad">毁约 信誉 −${CONTRACT_BETRAY_LOSS}</span></div>
+        ${editable ? `<button class="btn btn-gold offer-btn" data-action="contract-sign-loan" ${offer ? '' : 'disabled'}>签下借据</button>` : ''}
+      </div>
+      <div class="offer-card">
+        <div class="offer-head"><span class="offer-cap">同行契 · 借来的回声</span><span class="offer-tier">${rep >= 0 ? '可签' : '信誉不足'}</span></div>
+        <h4>借一份共鸣 <small>· 同行 ${CONTRACT_COMPANION_NEED} 场后履约</small></h4>
+        <p>选一位在队伍中的回声，共鸣立即 +1；约定带着 TA 赢下 ${CONTRACT_COMPANION_NEED} 场战斗（TA 须存活），期间不能把 TA 移出行旅团。</p>
+        ${picks}
+        ${rep < 0 ? `<div class="offer-warning">信誉不足：回声们不愿把共鸣借给毁约者。</div>` : ''}
+        ${editable ? `<button class="btn btn-gold offer-btn" data-action="contract-sign-companion" ${(rep >= 0 && eligible.length) ? '' : 'disabled'}>签下同行契</button>` : ''}
+      </div>
+    </div>`;
+  }
+  return `<div class="contract-tab">
+    ${top}
+    ${middle}
+    <div class="contract-history">
+      <div class="section-cap">墨契司的公开档案 <span>毁约 −${CONTRACT_BETRAY_LOSS} 信誉 · 守约 +${CONTRACT_HONOR_GAIN} 信誉</span></div>
+      <div class="contract-log-list">${_contractLogHtml(c, 3)}</div>
+    </div>
+    ${!editable ? `<div class="contract-readonly">进入书旅后，可在这里签下、履约或毁约。</div>` : ''}
+  </div>`;
+}
 function renderBagTab(s, editable) {
   const flags = s.flags || {};
   const marks = [['第一折 · 启程', flags.bookmark1], ['第二折 · 迷途', flags.bookmark2], ['第三折 · 终章', flags.bookmark3]];
@@ -1674,6 +1915,7 @@ function renderGuideTab(s, editable) {
           <li><b>守备与疗伤草：</b>守备会减伤 50% 直到下一次行动；疗伤草不消耗秘技冷却，但每人每场战斗只带着你行囊里的数量。</li>
           <li><b>首领阶段：</b>首领生命下降到一定比例时会进入新阶段并强化，留意战斗中的提示。</li>
           <li><b>战败不必怕：</b>可以立即重整旗鼓再次挑战，或回到最近的安全地点整备。</li>
+          <li><b>墨契司：</b>在「墨契」页签可借墨晶或借一份回声共鸣。履约提升公开信誉，毁约立刻占便宜但会扣信誉；信誉影响后续借款额度、同行契资格与守约回礼。</li>
         </ul>
       </section>
       <section class="guide-section">
@@ -1683,7 +1925,7 @@ function renderGuideTab(s, editable) {
           ${editable ? `<button class="btn btn-ghost" data-action="menu-title">保存并返回标题</button>` : `<button class="btn btn-ghost" data-action="close-menu">返回标题</button>`}
           <button class="btn btn-danger-soft" data-action="menu-reset">清除存档并重新开始</button>
         </div>
-        <p class="bag-hint">游戏进度会自动保存在本机浏览器中（localStorage）。清理浏览器站点数据会同时清除存档。当前为 v1.0 单机版，无联网与内购。</p>
+        <p class="bag-hint">游戏进度会自动保存在本机浏览器中（localStorage）。清理浏览器站点数据会同时清除存档。当前为 v1.1 单机版，无联网与内购。</p>
       </section>
     </div>
   </div>`;
@@ -2337,8 +2579,9 @@ async function endBattle(B, result) {
     state.defeated[B.encounter.mapEnemyId] = true;
     state.stats.battles = (state.stats.battles || 0) + 1; state.stats.wins = (state.stats.wins || 0) + 1;
     state.flags.molanWarmth = 0;
+    const contractNote = advanceContractOnVictory(B);
     if (!B.encounter.boss) saveState();
-    Object.assign(B.result, { exp, crystals, herbs, levelsGained: expRes.ups, levelFrom: expRes.from, levelTo: expRes.to, names: B.enemies.map(e => e.name) });
+    Object.assign(B.result, { exp, crystals, herbs, levelsGained: expRes.ups, levelFrom: expRes.from, levelTo: expRes.to, names: B.enemies.map(e => e.name), contractNote });
     Sound.sfx(expRes.ups > 0 ? 'levelup' : 'victory');
     showVictoryOverlay(B);
   } else {
@@ -2362,6 +2605,7 @@ function showVictoryOverlay(B) {
       ${r.herbs > 0 ? `<div><small>疗伤草</small><b>+${r.herbs}</b></div>` : ''}
     </div>
     ${r.levelsGained > 0 ? `<div class="result-levelup">✦ 旅团升级！Lv.${r.levelFrom} → Lv.${r.levelTo} <small>全体回声的生命、攻击、防御都已提升</small></div>` : `<div class="result-note">行旅团共享了这次成长。</div>`}
+    ${r.contractNote ? `<div class="result-contract"><span>✦ 墨契</span>${esc(r.contractNote)}</div>` : ''}
     <button class="btn btn-gold result-btn" data-action="battle-continue">收下战利品 ▸</button>
   </div>`;
   renderBattleTop();
@@ -2495,6 +2739,50 @@ function handleAction(action, el) {
       if (HEROES[el.dataset.id]) { menuCtx.selected = el.dataset.id; menuCtx.tab = 'roster'; renderMenu(); }
       break;
     case 'menu-party-toggle': toggleMenuParty(el.dataset.id); break;
+    case 'contract-pick-hero':
+      if (!menuCtx.fromTitle && state && HEROES[el.dataset.id] && eligibleCompanionHeroes(state).includes(el.dataset.id)) {
+        menuCtx.contractHero = el.dataset.id; Sound.sfx('click'); renderMenu();
+      }
+      break;
+    case 'contract-sign-loan': signLoanContract(); break;
+    case 'contract-sign-companion': signCompanionContract(); break;
+    case 'contract-honor': {
+      if (!state || !state.contract || !state.contract.active) break;
+      const a = state.contract.active;
+      if (a.type === 'loan') {
+        if (state.crystals < a.repay) { honorContract(); break; }
+        askConfirm({
+          title: `履约 · 归还 ${a.repay} 墨晶？`,
+          text: `归还后信誉 +${CONTRACT_HONOR_GAIN}，这份《${a.title}》将记为「履约」。`,
+          yesLabel: '归还并履约', onYes: () => honorContract()
+        });
+      } else if (a.type === 'companion') {
+        if ((a.progress || 0) < a.need) { honorContract(); break; }
+        const hero = HEROES[a.heroId], payout = Math.round(a.rewardCrystals * contractRewardMult(state.contract.reputation || 0));
+        askConfirm({
+          title: '履约 · 完成同行契？',
+          text: `${hero ? hero.name : '回声'} 已与你同行 ${a.need} 场。履约后获得 ${payout} 墨晶，信誉 +${CONTRACT_HONOR_GAIN}。`,
+          yesLabel: '完成契约', onYes: () => honorContract()
+        });
+      }
+      break;
+    }
+    case 'contract-betray': {
+      if (!state || !state.contract || !state.contract.active) break;
+      const a = state.contract.active;
+      let title, text;
+      if (a.type === 'loan') {
+        title = '毁约 · 吞下借来的墨晶？';
+        text = `你会留下 ${a.principal} 墨晶、不必归还 ${a.repay}，但信誉 −${CONTRACT_BETRAY_LOSS}，墨契司会公开记录这次毁约。`;
+      } else {
+        const hero = HEROES[a.heroId];
+        title = '毁约 · 留下一份共鸣？';
+        text = `你留下 ${hero ? hero.name : '回声'} 的共鸣 +1，结束同行契约，但信誉 −${CONTRACT_BETRAY_LOSS}，并会留下公开的毁约记录。`;
+      }
+      askConfirm({ title, text, yesLabel: '确认毁约', danger: true, onYes: () => betrayContract() });
+      break;
+    }
+    case 'contract-repair-rep': repairContractReputation(); break;
     case 'close-menu': closeMenu(); break;
     case 'menu-goto-gacha': {
       const fromTitle = menuCtx.fromTitle;
@@ -2602,6 +2890,7 @@ function initGame() {
   // 供调试与自动化试玩使用，不影响正常流程
   window.__UNWRITTEN__ = {
     getState: () => state, getMode: () => mode, getBattle: () => battle, getWorld: () => world, getDialogue: () => dialogue,
+    getContract: () => state && state.contract,
     getMeta: () => meta, getMaps: () => MAP_DEFS, getStages: () => STAGES, getEndings: () => ENDINGS,
     startNew: () => startNewGameConfirmed(), continueGame: () => continueSavedGame(), save: () => saveState(), load: () => loadState(),
     goToChapter, openMenu, openGacha, startBattle, beginBattleFromMap, setupChapterRuntime, updateHud, renderHud, renderGacha, renderMenu,
